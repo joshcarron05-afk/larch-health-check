@@ -1,0 +1,15 @@
+{
+  "name": "larch-mortgage-health-check",
+  "version": "0.9.0",
+  "private": true,
+  "description": "Clickable prototype of a customer-run mortgage health check in a fictional Irish banking app. Static site, no server needed.",
+  "scripts": {
+    "start": "npx --yes serve@14.2.4 -l 8080 .",
+    "check": "node scripts/check-calc.mjs",
+    "test": "node scripts/check-calc.mjs && node scripts/flow-test.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

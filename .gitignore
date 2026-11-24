@@ -1,0 +1,14 @@
+# Coursework documents stay out of the public repo (Part 1, Part 2, rubric)
+*.pdf
+*.docx
+*.doc
+*.pptx
+
+# Tooling
+node_modules/
+package-lock.json
+screenshots/latest/
+
+# OS clutter
+.DS_Store
+Thumbs.db
