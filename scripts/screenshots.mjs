@@ -25,7 +25,8 @@ const server = http.createServer((req, res) => {
   res.end(readFileSync(file));
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const url = `http://127.0.0.1:${server.address().port}/index.html`;
+const site = `http://127.0.0.1:${server.address().port}/`;
+const url = `${site}app.html`;
 let n = 0;
 // Load a fresh copy of the page with the given saved state and route
 async function open(page, st, route) {
@@ -77,6 +78,20 @@ const shots = [
   ['07b-bank-view-private-callback', base({ answers: aoifeAnswers, checkDone: true, shareSaved: true, callback: { time: 'evenings', requestedOn: '2026-10-31' } }), 'bank'],
   ['07c-bank-view-shared', base({ answers: aoifeAnswers, checkDone: true, shareSaved: true, share: 'shared', sharedOn: '2026-10-31', callback: { time: 'evenings', requestedOn: '2026-10-31' } }), 'bank'],
   ['profile-ciaran-outlook', base({ profileId: 'ciaran', answers: { income: 'same', costs: ['none'], comfort: 'comfortable' } }), 'outlook'],
+  ['03e-outlook-sources-open', base({ answers: aoifeAnswers }), 'outlook', async (p) => {
+    await p.click('.sources summary');
+    await p.evaluate(() => { const s = document.querySelector('#app .scroll'); s.scrollTop = s.scrollHeight; });
+  }],
+  ['04d-options-why-and-plan', base({ answers: aoifeAnswers, checkDone: true }), 'options', async (p) => {
+    await p.click('[data-action="plan-add"][data-v="refix"]');
+    await p.waitForTimeout(3400); // let the toast clear
+  }],
+  ['04e-options-sources-open', base({ answers: aoifeAnswers, checkDone: true }), 'options', async (p) => {
+    await p.click('.sources summary');
+    await p.evaluate(() => { const s = document.querySelector('#app .scroll'); s.scrollTop = s.scrollHeight; });
+  }],
+  ['08-my-plan', base({ answers: aoifeAnswers, checkDone: true, plan: { option: 'refix', addedOn: '2026-10-31', done: ['compare'] } }), 'plan'],
+  ['08b-home-with-plan', base({ answers: aoifeAnswers, checkDone: true, shareSaved: true, plan: { option: 'refix', addedOn: '2026-10-31', done: ['compare'] } }), 'home'],
   ['profile-niamh-outlook', base({ profileId: 'niamh', answers: { income: 'down', costs: ['energy', 'childcare'], comfort: 'struggling' } }), 'outlook'],
 ];
 
@@ -92,6 +107,12 @@ for (const [name, st, route, steps] of shots) {
   console.log('saved', name);
 }
 
+// About page (landing), desktop full page and phone
+await page.goto(site);
+await page.evaluate(() => document.fonts.ready);
+await page.screenshot({ path: `${outDir}/00-about-desktop.png`, fullPage: true });
+console.log('saved 00-about-desktop');
+
 // Full page (phone + demo panel) on desktop, and a real-phone viewport
 await open(page, base(), 'home');
 await page.screenshot({ path: `${outDir}/desktop-with-demo-panel.png` });
@@ -102,6 +123,10 @@ await mobile.goto(url);
 await open(mobile, base({ answers: aoifeAnswers }), 'outlook');
 await mobile.screenshot({ path: `${outDir}/real-phone-390.png` });
 console.log('saved real-phone-390');
+await mobile.goto(site);
+await mobile.evaluate(() => document.fonts.ready);
+await mobile.screenshot({ path: `${outDir}/00-about-phone.png`, fullPage: true });
+console.log('saved 00-about-phone');
 
 await browser.close();
 server.close();

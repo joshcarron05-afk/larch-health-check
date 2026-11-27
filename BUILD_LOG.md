@@ -15,6 +15,7 @@ Larch Bank is fictional. All figures are sample data. Not financial advice.
 | Version | Date | State |
 |---|---|---|
 | pre-v1 | 24 Nov 2026 | Screens 1–5 working, screens 6–7 as concepts. Personalised outlook lines are **DRAFT** (D-15) and awaiting wording review before v1 is tagged. |
+| pre-v1 (additions) | 27 Nov 2026 | Added "Why you're seeing this" (D-32), "Where this comes from" (D-33), "My plan" (D-34) and an About page (D-35). The "why" lines are also **DRAFT**. |
 | v1 | — | To be tagged once the D-15 wording is reviewed. Screenshots go in `screenshots/v1/`. |
 
 ---
@@ -200,6 +201,36 @@ Larch Bank is fictional. All figures are sample data. Not financial advice.
 - *Reason:* Matches the Part 2 concept screens and keeps a calm, non-alarming tone.
 - *Evidence:* Part 2 Appendix F; E16.
 
+### Additions before v1: explanation, sources, follow-through
+
+These four additions raise the depth of the prototype in explanation, transparency and follow-through, while keeping the existing design and decisions. Free-text chat, a custom-numbers mode and extra questions were deliberately left out (D-36).
+
+**D-32 · "Why you're seeing this" on the invitation and on every option (DRAFT WORDING)**
+- *Decision:* A short line, marked with an info icon, below the invitation text ("You're seeing this because your fixed rate ends on 31 January.") and on each of the five option cards on screen 4. The option lines come from the profile and answers. Examples: "Shown first because it lowers your monthly repayment and keeps it the same for 3 years, even if rates rise."; "Shown because you said repayments feel a bit tight."; "Shown because your energy spend is up 18% on last year." The templates are in `js/content.js` and marked `DRAFT`. The option order itself doesn't change with the answers (D-19), so the line explains the order rather than reshuffling it.
+- *Reason:* A customer who can see why the bank is showing them something can judge it, instead of wondering what the bank has concluded about them. Because these lines speak about the customer's own situation, their tone is reviewed with the D-15 lines.
+- *Evidence:* E14, E16; cluster C.
+
+**D-33 · "Where this comes from" panel on screens 3 and 4**
+- *Decision:* A collapsible panel, closed by default, near the end of the outlook and options screens. It says the figures are sample data for a fictional bank, gives the inputs used, and shows the standard repayment (annuity) formula in plain terms, with "No figure comes from AI". It links four real sources, each with a one-line explanation: MABS (mortgage arrears help), the Central Bank of Ireland's mortgages and financial difficulty page, the Central Bank's Consumer Protection Code, and the CCPC's guide to switching your mortgage. It says these are real organisations that Larch Bank isn't connected to, and ends with "Checked 27 November 2026". The links and the date are kept in one place in `js/content.js` (`SOURCES`, `SOURCES_CHECKED`).
+- *Reason:* Showing where figures and rules come from makes the outlook checkable and keeps the line between sample data and real help clear. Keeping it collapsed stops it crowding the screen for customers who don't need it.
+- *Evidence:* E7, E14; clusters C and D; Part 2 section 3 (society: MABS as an independent route).
+- *Note on the Central Bank link:* see "What building the prototype exposed", item 7.
+
+**D-34 · "My plan": dated steps before 31 January**
+- *Decision:* Each option on screen 4 has "Add to my plan". The plan holds one option at a time; adding another replaces it, and the button reads "Make this my plan instead". Each plan has three steps with demo due dates relative to 31 October, all before 31 January: 15 Nov, 30 Nov, 15 Dec, 31 Dec or 15 Jan. For re-fixing, the steps are: compare fixed rates by 15 December (linked to the CCPC switching guide), request a call-back by 31 December, and decide and confirm by 15 January. The plan screen shows "1 of 3 steps done" with a progress bar and "Mark step done" / "Undo" for each step. A call-back step completes itself when a call-back is requested, and reopens if the request is cancelled. A step past its date says "This date has passed. You can still do it." The plan is saved in `localStorage`, and the home mortgage tile shows "Your plan: 1 of 3 done · View". The plan screen says: "Only you can see your plan. It isn't shared with us, even if you share your health-check result." It never appears on screen 7.
+- *Reason:* Next steps taken is one of the measures of whether the check helps, so the prototype should help people follow through, not only show options. One plan at a time keeps it simple. Keeping the plan private matches the privacy design of the check: only anonymous totals of steps taken would be counted for the pilot (D-26).
+- *Evidence:* E17; clusters B and C.
+
+**D-35 · An About page before the prototype**
+- *Decision:* `index.html` is now a short landing page, and the prototype moves to `app.html`, so a shared link lands on the explanation first. The page covers the problem in two sentences, how it works in three steps, what's built and what's only a concept, how AI is used, the evidence base (an interview with a Treasury manager at an Irish bank, described by role only, plus the Central Bank and research sources cited in Part 2), a link to this build log, the four real sources with their checked date, and the fictional-data disclaimer. It doesn't quote or paraphrase the interview or name the bank. The demo panel links back to it ("About this prototype").
+- *Reason:* People trying the prototype, including the interviewee and markers, need the context before the phone screen, and the evidence base should be visible without opening the report.
+- *Evidence:* Part 2 action plan; module interview-ethics guidance; D-31.
+
+**D-36 · Deliberately left out for now**
+- *Decision:* No free-text chat, no mode for entering your own numbers, and no extra questions.
+- *Reason:* Free-text chat would need live AI, which would go against keeping AI to prepared explanations (D-17). Entering custom numbers would invite real personal data into a prototype built on fictional profiles (D-03). More questions would lengthen a check designed to take two minutes.
+- *Evidence:* E7, E16; cluster D; D-03, D-17.
+
 ### Repository
 
 **D-31 · Public repository rules**
@@ -219,12 +250,15 @@ These issues weren't visible in the static concept screens. They surfaced when t
 4. **Missing trade-offs** (D-19). Part 2 section 3 calls for each option to show its trade-offs, but concept screen 4 didn't.
 5. **Timing copy** (D-04). The concept card named a date, while the action plan named "3 months". Fixing the demo date made both consistent.
 6. **"Change this in Settings"** (D-24) pointed to a screen that didn't exist. The change now lives on the mortgage tile.
+7. **The rules had changed since the concept was drawn** (D-33). When the sources were checked on 27 November 2026, the Central Bank's Code of Conduct on Mortgage Arrears turned out to have been revoked in March 2026. Its protections now sit in the Consumer Protection Code as the conduct requirements for mortgage arrears. The panel links the Central Bank's current pages and explains the change rather than linking the old code. Sources in a tool like this need a checked date and a re-check routine.
 
 ---
 
 ## Open items before v1
 
 - [ ] Review and approve the DRAFT personalised lines (D-15, `js/content.js`).
+- [ ] Review and approve the DRAFT "why" lines (D-32, `js/content.js`).
+- [ ] Open each source link in a browser to confirm it (D-33), and update `SOURCES_CHECKED` if the date changes.
 - [ ] Tag `v1`, then save screenshots to `screenshots/v1/` with `node scripts/screenshots.mjs screenshots/v1`.
 
 ## Change log after feedback

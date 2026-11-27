@@ -13,10 +13,15 @@ Built as the practical step for BUU44712 Digital Entrepreneurship & AI (Trinity 
 | 1 | Home, with an invitation three months before the fixed rate ends | Working |
 | 2 | Health check questions (step 1 of 2); "Struggling" opens a call-back and MABS route | Working |
 | 3 | Your outlook: three euro scenarios, plus "Ask about this outlook" with prepared example answers | Working |
-| 4 | What you can do: five options, each with a trade-off | Working |
+| 4 | What you can do: five options, each with a trade-off and the reason it's shown | Working |
+| – | My plan: turn an option into three dated steps before 31 January, with progress shown on the home screen | Working |
 | 5 | Who sees your result: private by default, can be changed later | Working |
 | 6 | Vision: AI outlook assistant | Static concept |
 | 7 | What the bank sees (internal view), following the choice made on screen 5 | Concept |
+
+The site opens on a short **About page** (`index.html`) that explains the problem, how the check works, what's built and the evidence behind it, then links to the prototype (`app.html`).
+
+Screens 3 and 4 have a **"Where this comes from"** panel. It shows how the figures are calculated and links the real Irish rules and services behind the design (MABS, the Central Bank of Ireland and the CCPC), with the date the links were last checked.
 
 A **demo panel** beside the phone (below it on a real phone) lets testers switch between three fictional profiles (Aoife, Ciarán and Niamh), fill in sample answers, simulate the two-week reminder, reset the demo and jump to any screen. The demo date is fixed at 31 October 2026. The real date is never used.
 
@@ -46,7 +51,7 @@ Then open <http://localhost:8080> in your browser.
 npx serve -l 8080 .
 ```
 
-**Option C: no tools at all.** Double-click `index.html`. Everything works, though some browsers block local fonts from `file://` pages and fall back to a system font.
+**Option C: no tools at all.** Double-click `index.html` for the About page, or `app.html` to go straight to the prototype. Everything works, though some browsers block local fonts from `file://` pages and fall back to a system font.
 
 Choices are saved in your browser's local storage only. Use **Reset demo** in the demo panel to start again.
 
@@ -123,11 +128,12 @@ To update the site, drag the folder again under **Deploys**.
 ## Project structure
 
 ```
-index.html              phone frame + demo panel
+index.html              About page (where a shared link lands)
+app.html                the prototype: phone frame + demo panel
 css/styles.css          colours, fonts, layout
 js/calc.js              repayment calculations (annuity formula, rounding rule)
 js/profiles.js          the three fictional test profiles
-js/content.js           personalised outlook lines + prepared assistant answers
+js/content.js           wording that responds to the customer, plan steps, sources + checked date
 js/app.js               screens, navigation, saved state
 fonts/                  Inter and Space Grotesk (SIL Open Font License)
 scripts/check-calc.mjs  figure checks
@@ -136,9 +142,15 @@ scripts/screenshots.mjs screenshot every screen
 BUILD_LOG.md            design decisions, reasons and evidence
 ```
 
+## Keeping the sources up to date
+
+The source links and their "Checked" date are kept in one place: `SOURCES` and `SOURCES_CHECKED` in `js/content.js`. When you re-check the links, update the date there. It appears on screens 3 and 4 and on the About page.
+
+On GitHub Pages, the About page's "build log" link opens `BUILD_LOG.md` as plain text. Once the repository exists, you can point that link at the repository's `BUILD_LOG.md` page so it displays formatted.
+
 ## Privacy
 
-No real personal or financial data is used anywhere. The prototype sends nothing over the network: there are no analytics, no external scripts and no API calls. The only outgoing link is to the public MABS website (mabs.ie), which opens in a new tab.
+No real personal or financial data is used anywhere. The prototype sends nothing over the network: there are no analytics, no external scripts and no API calls. The only outgoing links are to public pages of MABS, the Central Bank of Ireland and the CCPC, which open in a new tab.
 
 ## Credits
 

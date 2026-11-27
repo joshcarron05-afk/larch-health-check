@@ -19,7 +19,8 @@ const server = http.createServer((req, res) => {
   res.end(readFileSync(file));
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const url = `http://127.0.0.1:${server.address().port}/`;
+const site = `http://127.0.0.1:${server.address().port}/`;
+const url = `${site}app.html`;
 
 let failures = 0;
 const check = (label, ok) => { if (!ok) failures++; console.log(`${ok ? 'ok  ' : 'FAIL'}  ${label}`); };
@@ -134,6 +135,70 @@ await page.click('[data-action="profile"][data-v="ciaran"]');
 await page.click('text=Fill this profile’s sample answers');
 await page.click('[data-action="to-outlook"]');
 check('Ciarán €919 → €1,000 (+€81)', (await text()).includes('€919') && (await text()).includes('€1,000') && (await text()).includes('+€81'));
+
+// ---- Additions before v1 (D-32 to D-35) ----
+await page.click('text=Reset demo');
+await page.click('[data-action="profile"][data-v="aoife"]');
+await page.goto(url + '#/home');
+check('invitation explains why it is shown', (await text()).includes('You\u2019re seeing this because your fixed rate ends on 31 January.'));
+await page.goto(url + '#/questions');
+await page.click('[data-q="income"][data-v="down"]');
+await page.click('[data-q="costs"][data-v="energy"]');
+await page.click('[data-q="comfort"][data-v="tight"]');
+await page.click('[data-action="to-outlook"]');
+await settle();
+check('sources panel on outlook, closed by default', (await page.locator('details.sources').count()) === 1 && !(await page.locator('details.sources').evaluate((d) => d.open)));
+await page.click('.sources summary');
+const src = await page.locator('details.sources').innerText();
+check('sources: annuity formula and "No figure comes from AI"', src.includes('annuity') && src.includes('No figure comes from AI'));
+check('sources: MABS, Central Bank (x2), CCPC links', (await page.locator('details.sources a[href^="https://www.mabs.ie"]').count()) === 1 &&
+  (await page.locator('details.sources a[href^="https://www.centralbank.ie"]').count()) === 2 &&
+  (await page.locator('details.sources a[href^="https://www.ccpc.ie"]').count()) === 1);
+check('sources: "Checked" date shown', src.includes('Checked 27 November 2026'));
+await page.click('text=See what I can do');
+await settle();
+check('every option card has a "why" line', (await page.locator('.option .why').count()) === 5);
+check('refix "why" says shown first because it lowers repayment', (await page.locator('.option').first().innerText()).includes('Shown first because it lowers your monthly repayment'));
+check('call-back "why" responds to "a bit tight"', (await text()).includes('Shown because you said repayments feel a bit tight.'));
+check('spending "why" uses profile data', (await text()).includes('Shown because your energy spend is up 18% on last year.'));
+check('sources panel on options', (await page.locator('details.sources').count()) === 1);
+await page.click('[data-action="plan-add"][data-v="refix"]');
+check('plan saved for chosen option', (await saved()).plan.option === 'refix');
+check('option shows "In your plan"', (await page.locator('.in-plan').count()) === 1);
+await page.click('.in-plan >> text=View plan');
+const plan = await text();
+check('plan has 3 dated steps before 31 Jan', (await page.locator('.plan-step').count()) === 3 && plan.includes('By 15 December') && plan.includes('By 15 January'));
+check('plan progress 0 of 3', plan.includes('0 of 3'));
+await page.locator('.plan-step').first().locator('text=Mark step done').click();
+check('mark step done -> 1 of 3', (await text()).includes('1 of 3'));
+check('plan says it is not shared with the bank', (await text()).includes('It isn\u2019t shared with us'));
+await page.locator('.plan-step').nth(1).locator('[data-action="open-callback"]').click();
+await page.click('[data-action="cb-pick"][data-v="mornings"]');
+await page.click('[data-action="cb-confirm"]');
+await page.click('.sheet >> text=Done');
+check('requesting a call-back completes the call-back step (2 of 3)', (await text()).includes('2 of 3'));
+await page.reload();
+await page.goto(url + '#/home');
+check('home tile shows "Your plan: 2 of 3 done" after reload', (await text()).includes('Your plan: 2 of 3 done'));
+await page.click('[data-action="cancel-callback"]');
+check('cancelling the call-back reopens that step (1 of 3)', (await text()).includes('Your plan: 1 of 3 done'));
+await page.goto(url + '#/options');
+await page.click('[data-action="plan-add"][data-v="mabs"]');
+check('switching plan replaces it', (await saved()).plan.option === 'mabs' && (await saved()).plan.done.length === 0);
+await page.goto(url + '#/bank');
+check('bank view never shows the plan', !(await text()).includes('plan'));
+
+// About page
+const about = await browser.newPage();
+await about.goto(site);
+const aboutText = await about.locator('body').innerText();
+check('about: links to the prototype', (await about.locator('a[href="app.html"]').count()) >= 1);
+check('about: links to BUILD_LOG.md', (await about.locator('a[href="BUILD_LOG.md"]').count()) === 1);
+check('about: interviewee by role only', aboutText.includes('Treasury manager') && !/AIB/.test(aboutText));
+check('about: built vs concept', aboutText.includes('Working prototype') && aboutText.includes('Concept only'));
+check('about: fictional-data disclaimer', aboutText.includes('Larch Bank is fictional. All figures are sample data. Not financial advice.'));
+check('about: sources and checked date', (await about.locator('#about-sources a').count()) === 4 && aboutText.includes('checked 27 November 2026'));
+await about.close();
 
 // Storage blocked: the app must still work
 const ctx = await browser.newContext();

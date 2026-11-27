@@ -39,6 +39,7 @@
       takeHome: 3600,
       salaryTrend: 'Steady',
       spendingLine: 'Your energy spend is up 18% on last year. Set a budget in Insights to free up room before February.',
+      spendingReason: 'Shown because your energy spend is up 18% on last year.',
       sampleAnswers: { income: 'down', costs: ['energy'], comfort: 'tight' }
     }),
     ciaran: make({
@@ -56,6 +57,7 @@
       takeHome: 4800,
       salaryTrend: 'Steady',
       spendingLine: 'Your spending is about the same as last year. Insights can show where your money goes each month.',
+      spendingReason: 'Shown last because your spending is about the same as last year.',
       sampleAnswers: { income: 'same', costs: ['none'], comfort: 'comfortable' }
     }),
     niamh: make({
@@ -73,6 +75,7 @@
       takeHome: 3100,
       salaryTrend: 'Lower in October',
       spendingLine: 'Your childcare spend is up 22% on last year. Set a budget in Insights to free up room before February.',
+      spendingReason: 'Shown because your childcare spend is up 22% on last year.',
       sampleAnswers: { income: 'down', costs: ['energy', 'childcare'], comfort: 'struggling' }
     })
   };

@@ -4,27 +4,104 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Larch Mortgage Health Check</title>
-  <meta name="description" content="Clickable prototype of a customer-run mortgage health check in a fictional Irish banking app. Fictional bank, sample data, not financial advice.">
+  <meta name="description" content="About a prototype of a customer-run mortgage health check in a fictional Irish banking app: the problem, how it works, what's built and the evidence behind it.">
   <meta name="theme-color" content="#6E1F86">
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236E1F86'/%3E%3Cpath d='M16 6l8 7h-3v9h-4v-6h-2v6h-4v-9H8z' fill='white'/%3E%3C/svg%3E">
 </head>
-<body>
-  <div class="page">
-    <main class="phone" id="phone" aria-label="Larch Bank app prototype">
-      <div class="app" id="app"></div>
-      <div class="sheet-layer" id="sheet"></div>
-      <div class="toast" id="toast" role="status" aria-live="polite"></div>
-      <p class="disclaimer">Larch Bank is fictional. All figures are sample data. Not financial advice.</p>
-    </main>
-    <aside class="demo" id="demo" aria-label="Demo controls"></aside>
-  </div>
-  <noscript><p style="text-align:center;padding:16px">This prototype needs JavaScript.</p></noscript>
+<body class="about-page">
+  <header class="about-hero">
+    <div class="about-wrap">
+      <p class="about-kicker">LARCH BANK · PROTOTYPE</p>
+      <h1>A mortgage health check that warns you early</h1>
+      <p class="about-lede">A clickable prototype of a customer-run check inside a fictional Irish banking app. It shows homeowners what the end of their fixed rate could mean in euro, before any payment is missed, and where to get help.</p>
+      <div class="about-cta">
+        <a class="btn btn-light" href="app.html">Try the prototype</a>
+        <a class="btn btn-ghost" href="#evidence">See the evidence</a>
+      </div>
+      <p class="about-note">About five minutes. No sign-up, nothing to type in: you use a fictional test profile.</p>
+    </div>
+  </header>
+
+  <main class="about-wrap about-main">
+    <section aria-labelledby="problem">
+      <h2 id="problem">The problem</h2>
+      <p>When a fixed rate ends, a household's mortgage repayment can jump sharply, and the earliest warning usually sits with the lender rather than the household. People under financial pressure often put off looking at their finances or asking for help, so by the time a payment is missed the easiest options may already be gone.</p>
+    </section>
+
+    <section aria-labelledby="how">
+      <h2 id="how">How it works</h2>
+      <ol class="about-steps">
+        <li><span class="about-num">1</span><div><h3>An invitation at the right moment</h3><p>Three months before the fixed rate ends, a message card in the banking app invites the customer to run a two-minute check. They choose whether to run it.</p></div></li>
+        <li><span class="about-num">2</span><div><h3>An outlook in euro, not a score</h3><p>Account details are filled in, the customer answers three short questions, and they see their repayment today, after the fixed rate ends, and if rates rose by one point. These are scenarios, not predictions.</p></div></li>
+        <li><span class="about-num">3</span><div><h3>Options, a plan, and the customer's choice</h3><p>Ways to lower the repayment, a call-back, and free independent advice from MABS, each with its trade-off and the reason it's shown. The page also says where the figures and rules come from. The customer can turn an option into a short dated plan, and decides whether the bank sees the result. It's private by default.</p></div></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="built">
+      <h2 id="built">What's built, and what's only a concept</h2>
+      <div class="about-grid">
+        <div class="card">
+          <span class="pill">Working prototype</span>
+          <ul class="plain">
+            <li>Home screen with the invitation and one reminder</li>
+            <li>Three questions, with a direct route to support for anyone struggling</li>
+            <li>The outlook, with prepared example answers to common questions</li>
+            <li>Options with trade-offs, and "My plan" with dated steps</li>
+            <li>The choice of who sees the result</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="pill pill-accent">Concept only</span>
+          <ul class="plain">
+            <li>Vision: an AI assistant that adds the economic outlook (interest rates, the customer's sector, living costs) to each check</li>
+            <li>What the bank's support team would see if the customer shares, and that it sees nothing if they don't</li>
+          </ul>
+        </div>
+      </div>
+      <p class="about-small"><b>How AI is used:</b> AI is kept to explaining. Every figure comes from the standard repayment formula. The "Ask about this outlook" answers are prepared examples that use the customer's own figures, and they are labelled as such. Nothing is generated live.</p>
+    </section>
+
+    <section id="evidence" aria-labelledby="evidence-h">
+      <h2 id="evidence-h">The evidence behind it</h2>
+      <p>The design comes from an in-person interview with a Treasury manager at an Irish bank, described by role only, and from published research and official sources, including:</p>
+      <ul class="about-refs">
+        <li>Central Bank of Ireland (2025), <i>Consumer Protection Code 2025</i>, and (2026) mortgage arrears statistics</li>
+        <li>Fuster and Willen (2017), payment size and mortgage default, <i>American Economic Journal: Economic Policy</i></li>
+        <li>Moorhouse et al. (2023), how fear of being judged delays help-seeking, <i>Journal of Marketing Research</i></li>
+        <li>Olafsson and Pagel (2025), when people look at their finances, <i>Review of Economics and Statistics</i></li>
+        <li>Slaymaker et al. (2019), interest rates and Irish mortgage arrears, ESRI Working Paper 613</li>
+        <li>Zhao, Xiao and Witts (2026), consumers' path to mortgage delinquency, Bank of Canada</li>
+      </ul>
+      <p>Every design decision, its reason and the evidence it rests on is recorded in the <a href="BUILD_LOG.md">build log</a>.</p>
+      <h3 class="about-h3">Real help and rules referred to in the prototype</h3>
+      <ul class="source-list" id="about-sources"></ul>
+      <p class="checked" id="about-checked"></p>
+    </section>
+
+    <section class="about-final">
+      <a class="btn btn-primary" href="app.html">Try the prototype</a>
+      <p class="about-small">An individual prototype for BUU44712 Digital Entrepreneurship &amp; AI, Trinity College Dublin.</p>
+    </section>
+  </main>
+
+  <footer class="about-footer">Larch Bank is fictional. All figures are sample data. Not financial advice.</footer>
+
   <script src="js/calc.js"></script>
-  <script src="js/profiles.js"></script>
   <script src="js/content.js"></script>
-  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      var T = window.LarchContent;
+      var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      var d = T.SOURCES_CHECKED.split('-');
+      document.getElementById('about-sources').innerHTML = T.SOURCE_ORDER.map(function (k) {
+        var s = T.SOURCES[k];
+        return '<li><a href="' + s.url + '" target="_blank" rel="noopener noreferrer">' + s.org + ': ' + s.title + '</a><span class="small">' + s.what + '</span></li>';
+      }).join('');
+      document.getElementById('about-checked').textContent = 'Links checked ' + (+d[2]) + ' ' + MONTHS[+d[1] - 1] + ' ' + d[0] + '. Larch Bank is fictional and isn’t connected to these organisations.';
+    })();
+  </script>
 </body>
 </html>

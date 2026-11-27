@@ -113,11 +113,131 @@
     ];
   }
 
+  /*
+   * ---------------------------------------------------------------
+   * "Why you're seeing this" lines (BUILD_LOG D-32; E14, cluster C).
+   * DRAFT WORDING: awaiting review before v1, like the personal lines.
+   * Each line explains, from the profile and answers, why something is shown.
+   * ---------------------------------------------------------------
+   */
+  var WHY_LINES_STATUS = 'DRAFT';
+
+  function inviteReason(p) {
+    return 'You’re seeing this because your fixed rate ends on 31 January.';
+  }
+
+  function optionReasons(p, s, answers) {
+    answers = answers || {};
+    var talk;
+    if (answers.comfort === 'struggling') talk = 'Shown because you said repayments are a struggle at the moment.';
+    else if (answers.comfort === 'tight') talk = 'Shown because you said repayments feel a bit tight.';
+    else if (answers.income === 'down') talk = 'Shown because you said your income may go down.';
+    else talk = 'Shown because a short-term arrangement is easier to agree early, if you ever need one.';
+    return {
+      refix: 'Shown first because it lowers your monthly repayment and keeps it the same for ' + p.refixYears + ' years, even if rates rise.',
+      extend: 'Shown because it lowers your monthly repayment by about ' + euro(s.extend.saving) + ', though you’d pay more interest overall.',
+      talk: talk,
+      mabs: 'Shown to everyone, because it’s free, independent advice that doesn’t go through us.',
+      spending: p.spendingReason
+    };
+  }
+
+  /*
+   * "My plan" templates (BUILD_LOG D-34; E17). Each step has a due date as a
+   * number of days after the demo date (31 October), all before 31 January:
+   * 15 = 15 Nov, 30 = 30 Nov, 45 = 15 Dec, 61 = 31 Dec, 76 = 15 Jan.
+   * A step with auto: 'callback' counts as done once a call-back is requested.
+   */
+  var PLANS = {
+    refix: {
+      title: 'Fix your rate again',
+      steps: [
+        { id: 'compare', text: 'Compare fixed rates, including other lenders’', due: 45, link: 'ccpc' },
+        { id: 'callback', text: 'Request a call-back to ask about a fixed rate', due: 61, auto: 'callback' },
+        { id: 'decide', text: 'Decide and confirm your new rate', due: 76 }
+      ]
+    },
+    extend: {
+      title: 'Spread it over a longer term',
+      steps: [
+        { id: 'callback', text: 'Request a call-back to ask about a longer term', due: 30, auto: 'callback' },
+        { id: 'budget', text: 'Check the extra interest against your budget', due: 45 },
+        { id: 'agree', text: 'Agree any change before 31 January', due: 76 }
+      ]
+    },
+    talk: {
+      title: 'Talk to us early',
+      steps: [
+        { id: 'callback', text: 'Request a call-back at a time that suits you', due: 15, auto: 'callback' },
+        { id: 'notes', text: 'Note your income and main costs before the call', due: 30 },
+        { id: 'next', text: 'Agree next steps on the call', due: 45 }
+      ]
+    },
+    mabs: {
+      title: 'Get free, independent advice',
+      steps: [
+        { id: 'read', text: 'Read MABS’s mortgage arrears pages', due: 15, link: 'mabs' },
+        { id: 'contact', text: 'Contact MABS to arrange a chat', due: 30 },
+        { id: 'budget', text: 'Go through your budget with a MABS adviser', due: 61 }
+      ]
+    },
+    spending: {
+      title: 'Review your spending',
+      steps: [
+        { id: 'look', text: 'Look at your biggest costs in Insights', due: 15 },
+        { id: 'budget', text: 'Set a monthly budget', due: 30 },
+        { id: 'review', text: 'Check how the month went', due: 61 }
+      ]
+    }
+  };
+
+  /*
+   * "Where this comes from" (BUILD_LOG D-33). Real Irish rules and services
+   * behind the design. Larch Bank is fictional and not connected to them.
+   * SOURCES_CHECKED: the date the links were last checked. Update it when you
+   * re-check them.
+   */
+  var SOURCES_CHECKED = '2026-11-27';
+  var SOURCES = {
+    mabs: {
+      org: 'MABS',
+      title: 'Mortgage arrears help',
+      url: 'https://www.mabs.ie/en/mortgage-arrears/',
+      what: 'The Money Advice and Budgeting Service: free, confidential and independent money advice, including a dedicated mortgage arrears service.'
+    },
+    cbiArrears: {
+      org: 'Central Bank of Ireland',
+      title: 'Mortgages and financial difficulty',
+      url: 'https://www.centralbank.ie/consumer-hub/mortgages-and-financial-difficulty',
+      what: 'How lenders must treat borrowers in or facing mortgage arrears. These protections were the Code of Conduct on Mortgage Arrears until March 2026, when they moved into the Consumer Protection Code.'
+    },
+    cbiCode: {
+      org: 'Central Bank of Ireland',
+      title: 'Consumer Protection Code',
+      url: 'https://www.centralbank.ie/regulation/consumer-protection/consumer-protection-code',
+      what: 'The rules lenders follow with consumers, including the mortgage arrears and pre-arrears requirements.'
+    },
+    ccpc: {
+      org: 'CCPC',
+      title: 'Switching your mortgage',
+      url: 'https://www.ccpc.ie/manage-your-money/buying-a-home/about-mortgages/switching-your-mortgage',
+      what: 'The Competition and Consumer Protection Commission’s independent guide to switching your mortgage or rate, and the costs to check first.'
+    }
+  };
+  var SOURCE_ORDER = ['mabs', 'cbiArrears', 'cbiCode', 'ccpc'];
+
   var api = {
     personalLine: personalLine,
     PERSONAL_LINES_STATUS: PERSONAL_LINES_STATUS,
     assistantAnswers: assistantAnswers,
-    COST_NAMES: COST_NAMES
+    COST_NAMES: COST_NAMES,
+    inviteReason: inviteReason,
+    optionReasons: optionReasons,
+    WHY_LINES_STATUS: WHY_LINES_STATUS,
+    PLANS: PLANS,
+    SOURCES: SOURCES,
+    SOURCE_ORDER: SOURCE_ORDER,
+    SOURCES_CHECKED: SOURCES_CHECKED
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

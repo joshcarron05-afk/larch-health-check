@@ -2,6 +2,7 @@
  * Larch Bank mortgage health check: clickable prototype.
  *
  * Working screens (1-5):  #/home  #/questions  #/support  #/outlook  #/options  #/share
+ * My plan:                #/plan
  * Concept screens (6-7):  #/vision  #/bank
  *
  * State is saved in localStorage, wrapped in try/catch so the prototype still
@@ -48,7 +49,8 @@
       share: 'private',            // private (default) | shared
       shareSaved: false,
       sharedOn: null,
-      callback: null               // { time, requestedOn } when requested
+      callback: null,              // { time, requestedOn } when requested
+      plan: null                   // { option, addedOn, done: [stepId] } (D-34)
     };
   }
 
@@ -71,7 +73,7 @@
   }
 
   var state = load();
-  var ui = { sheet: null, assistantQ: null, callbackDraft: null, callbackDone: false, shareDraft: null, lastRoute: null };
+  var ui = { sheet: null, assistantQ: null, callbackDraft: null, callbackDone: false, shareDraft: null, lastRoute: null, sourcesOpen: false };
 
   function profile() { return P.profiles[state.profileId]; }
   function figures() { return C.scenarios(profile()); }
@@ -115,6 +117,7 @@
       home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
       pay: '<path d="M7 17L17 7M9 7h8v8"/>',
       chart: '<path d="M4 19h16"/><path d="M6 15l4-5 3 3 5-7"/>',
+      list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
       help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .6-1.5 1.2-1.5 2.5"/><path d="M12 17h.01"/>'
     };
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths[name] + '</svg>';
@@ -148,6 +151,52 @@
     return '<button class="btn btn-primary btn-block" data-action="open-callback">Request a call-back</button>';
   }
 
+  // "Why you're seeing this" (D-32)
+  function why(text) {
+    return '<p class="why">' + icon('info', 15) + '<span><span class="sr-only">Why you’re seeing this: </span>' + text + '</span></p>';
+  }
+
+  // "Where this comes from" (D-33): collapsible, same sources on screens 3 and 4
+  function sourcesPanel(screen) {
+    var p = profile();
+    var figures = screen === 'outlook'
+      ? 'Your outlook uses sample figures for a fictional bank: your balance of ' + euro(p.balance) + ', ' + p.yearsLeft + ' years left, Larch Bank’s sample variable rate of ' + rate(p.variableRate) + ', and an illustrative rise of 1 percentage point. Take-home pay of ' + euro(p.takeHome) + ' a month is assumed.'
+      : 'The amounts on this page are sample figures for a fictional bank: a ' + p.refixYears + '-year fixed rate of ' + rate(p.refixRate) + ', our sample variable rate of ' + rate(p.variableRate) + ', and a term ' + p.extendYears + ' years longer than your current ' + p.yearsLeft + ' years. Extra interest is rounded to the nearest €100.';
+    return '<details class="sources"' + (ui.sourcesOpen ? ' open' : '') + '><summary>Where this comes from</summary><div class="sources-body">' +
+      '<h3>The figures</h3><p>' + figures + '</p>' +
+      '<p>Every repayment is worked out with the standard repayment (annuity) formula, then rounded to the nearest euro:</p>' +
+      '<p class="formula"><span class="nowrap">repayment = P × r ÷ (1 − (1 + r)<sup>−n</sup>)</span><br><span class="small">P is the balance, r is the yearly rate ÷ 12, and n is the number of monthly payments left</span></p>' +
+      '<p>No figure comes from AI.</p>' +
+      '<h3>The rules and services behind this</h3><p class="small">These are real Irish organisations. Larch Bank is fictional and isn’t connected to them.</p>' +
+      '<ul class="source-list">' + T.SOURCE_ORDER.map(function (k) {
+        var src = T.SOURCES[k];
+        return '<li><a href="' + src.url + '" target="_blank" rel="noopener noreferrer">' + src.org + ': ' + src.title + '<span class="sr-only"> (opens in a new tab)</span></a><span class="small">' + src.what + '</span></li>';
+      }).join('') + '</ul>' +
+      '<p class="checked">Checked ' + fullDate(T.SOURCES_CHECKED) + '</p></div></details>';
+  }
+
+  function planSteps() {
+    if (!state.plan) return [];
+    return T.PLANS[state.plan.option].steps.map(function (st) {
+      var done = st.auto === 'callback' ? !!state.callback : state.plan.done.indexOf(st.id) !== -1;
+      return { id: st.id, text: st.text, due: addDays(DEMO_START, st.due), auto: st.auto, link: st.link, done: done };
+    });
+  }
+
+  function planProgress() {
+    var steps = planSteps();
+    var done = steps.filter(function (x) { return x.done; }).length;
+    return { done: done, total: steps.length };
+  }
+
+  function planButton(id) {
+    if (state.plan && state.plan.option === id) {
+      return '<p class="in-plan">' + icon('check', 16) + '<span>In your plan</span><button class="link-btn" data-action="go" data-to="plan">View plan</button></p>';
+    }
+    return '<button class="btn btn-quiet btn-sm" data-action="plan-add" data-v="' + id + '">' + icon('list', 16) +
+      (state.plan ? 'Make this my plan instead' : 'Add to my plan') + '</button>';
+  }
+
   function mabsLink() {
     return '<a class="link-btn" href="https://www.mabs.ie" target="_blank" rel="noopener noreferrer">Visit mabs.ie<span class="sr-only"> (opens in a new tab)</span></a>';
   }
@@ -173,6 +222,7 @@
         '<div class="invite-icon">' + icon('house', 20) + '</div><div>' +
         '<h2 id="invite-title">Your fixed rate ends in ' + timeUntilEnd() + ', on 31 January</h2>' +
         '<p>See what it could mean for your monthly repayment. It takes about two minutes, and only you see the result unless you choose to share it.</p>' +
+        why(T.inviteReason(p)) +
         '</div></div><div class="invite-actions">' +
         '<button class="btn btn-primary" data-action="go" data-to="questions">Run my health check</button>' +
         (final
@@ -205,6 +255,11 @@
     } else if (!showInvite && state.reminder !== 'snoozed') {
       html += '<div class="status-row"><span class="label">Mortgage health check: <b>not run</b></span>' +
         '<button class="link-btn" data-action="go" data-to="questions">Run it</button></div>';
+    }
+    if (state.plan) {
+      var pp = planProgress();
+      html += '<div class="status-row"><span class="label">Your plan: <b>' + pp.done + ' of ' + pp.total + ' done</b></span>' +
+        '<button class="link-btn" data-action="go" data-to="plan">View</button></div>';
     }
     if (state.callback) {
       html += '<div class="status-row"><span class="label">Call-back requested: <b>' + CALLBACK_TIMES[state.callback.time].toLowerCase() + '</b></span>' +
@@ -297,6 +352,7 @@
       '<button class="ask" data-action="open-assistant"><span class="ask-icon">' + icon('sparkle', 18) + '</span>' +
       '<span><b>Ask about this outlook</b><span class="small">For example: why is my repayment going up?</span></span></button>' +
       '<p class="small">These are scenarios, not predictions. They use your balance of ' + euro(p.balance) + ' and ' + p.yearsLeft + ' years left, and assume take-home pay of ' + euro(p.takeHome) + ' a month.</p>' +
+      sourcesPanel('outlook') +
       '</div><div class="cta-bar"><button class="btn btn-primary btn-block" data-action="go" data-to="options">See what I can do</button></div></div>';
   }
 
@@ -307,34 +363,41 @@
   function screenOptions() {
     var p = profile();
     var s = figures();
+    var r = T.optionReasons(p, s, state.answers);
     return '<div class="screen">' +
       topbar({ back: 'outlook', title: 'What you can do' }) +
       '<div class="scroll">' +
-      '<p>You have time. These options are easiest to arrange before 31 January. The first two lower your monthly repayment.</p>' +
+      '<p>You have time. These options are easiest to arrange before 31 January. The first two lower your monthly repayment. Add one to your plan to keep track of the steps.</p>' +
 
       '<section class="card option"><h2>Fix your rate again <span class="pill pill-accent">Saves about ' + euro(s.refix.saving) + ' a month</span></h2>' +
       '<p>A ' + p.refixYears + '-year fixed rate of ' + rate(p.refixRate) + ' would make your repayment about ' + euro(s.refix.shown) + ', compared with ' + euro(s.variable.shown) + ' on the variable rate.</p>' +
       '<p class="tradeoff"><b>Trade-off:</b> it’s fixed for ' + p.refixYears + ' years, and a fee may apply if you switch or pay off the mortgage early.</p>' +
-      '<button class="link-btn inert" aria-disabled="true" title="Not part of the prototype">Compare fixed rates</button></section>' +
+      why(r.refix) +
+      '<div class="option-actions">' + planButton('refix') + '<button class="link-btn inert" aria-disabled="true" title="Not part of the prototype">Compare fixed rates</button></div></section>' +
 
       '<section class="card option"><h2>Spread it over a longer term <span class="pill pill-accent">About ' + euro(s.extend.saving) + ' less a month</span></h2>' +
       '<p>Adding ' + p.extendYears + ' years to your mortgage would bring the variable-rate repayment to about ' + euro(s.extend.shown) + ', instead of ' + euro(s.variable.shown) + '.</p>' +
-      '<p class="tradeoff"><b>Trade-off:</b> you’d pay about ' + euro(s.extend.extraInterest) + ' more in interest overall. It needs a conversation with us.</p></section>' +
+      '<p class="tradeoff"><b>Trade-off:</b> you’d pay about ' + euro(s.extend.extraInterest) + ' more in interest overall. It needs a conversation with us.</p>' +
+      why(r.extend) + '<div class="option-actions">' + planButton('extend') + '</div></section>' +
 
       '<section class="card option"><h2>Talk to us early</h2>' +
       '<p>If money is getting tight, a short-term arrangement is simpler to agree before a payment is missed. We’ll call you at a time that suits you.</p>' +
       '<p class="tradeoff"><b>What it shares:</b> only your request and the time you choose, not this check.</p>' +
-      callbackBlock() + '</section>' +
+      why(r.talk) +
+      callbackBlock() + '<div class="option-actions">' + planButton('talk') + '</div></section>' +
 
       '<section class="card option"><h2>Get free, independent advice</h2>' +
       '<p>MABS, the Money Advice and Budgeting Service, offers free and confidential help. You don’t need to tell us you’ve contacted them.</p>' +
       '<p class="tradeoff"><b>Good to know:</b> MABS is separate from Larch Bank. They see only what you choose to show them.</p>' +
-      mabsLink() + '</section>' +
+      why(r.mabs) +
+      '<div class="option-actions">' + planButton('mabs') + mabsLink() + '</div></section>' +
 
       '<section class="card option"><h2>Review your spending</h2>' +
       '<p>' + p.spendingLine + '</p>' +
       '<p class="tradeoff"><b>Trade-off:</b> this usually frees up less than the options above, but it’s fully in your hands.</p>' +
-      '<button class="link-btn inert" aria-disabled="true" title="Not part of the prototype">Open Insights</button></section>' +
+      why(r.spending) +
+      '<div class="option-actions">' + planButton('spending') + '<button class="link-btn inert" aria-disabled="true" title="Not part of the prototype">Open Insights</button></div></section>' +
+      sourcesPanel('options') +
 
       '</div><div class="cta-bar"><button class="btn btn-secondary btn-block" data-action="go" data-to="share">Continue</button></div></div>';
   }
@@ -365,6 +428,54 @@
       '<li>It doesn’t change your rate, limits or credit file.</li>' +
       '<li>You can withdraw it at any time.</li></ul></section>' +
       '</div><div class="cta-bar"><button class="btn btn-primary btn-block" data-action="share-save">Save my choice</button></div></div>';
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* My plan (D-34): dated steps before 31 January, saved on the device  */
+  /* ------------------------------------------------------------------ */
+
+  function screenPlan() {
+    if (!state.plan) {
+      return '<div class="screen">' + topbar({ back: 'home', eyebrow: 'Before 31 January', title: 'My plan' }) +
+        '<div class="scroll"><section class="card"><h2>No plan yet</h2><p>After your health check, choose an option on “What you can do” and add it to your plan. You’ll get a few dated steps to follow before 31 January.</p></section></div>' +
+        '<div class="cta-bar"><button class="btn btn-primary btn-block" data-action="go" data-to="' + (state.checkDone ? 'options' : 'questions') + '">' + (state.checkDone ? 'See what I can do' : 'Run my health check') + '</button></div></div>';
+    }
+    var tpl = T.PLANS[state.plan.option];
+    var steps = planSteps();
+    var pp = planProgress();
+    var allDone = pp.done === pp.total;
+    var html = '<div class="screen">' + topbar({ back: 'home', eyebrow: 'Before 31 January', title: 'My plan' }) +
+      '<div class="scroll">' +
+      '<section class="card"><div class="small">Your plan</div><h2>' + tpl.title + '</h2>' +
+      '<div class="plan-progress"><span><b>' + pp.done + ' of ' + pp.total + '</b> steps done</span><span class="small">Added ' + dayMonth(state.plan.addedOn) + '</span></div>' +
+      '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + pp.total + '" aria-valuenow="' + pp.done + '" aria-label="Plan progress"><span style="width:' + Math.round(pp.done / pp.total * 100) + '%"></span></div>' +
+      (allDone ? '<p class="done-msg">' + icon('check', 18) + '<span>You’ve done every step in your plan.</span></p>' : '') +
+      '</section><ol class="plan-steps">';
+    steps.forEach(function (st, i) {
+      var passed = !st.done && daysBetween(state.demoDate, st.due) < 0;
+      var control;
+      if (st.auto === 'callback') {
+        control = st.done
+          ? '<span class="small">Done: call-back requested for ' + CALLBACK_TIMES[state.callback.time].toLowerCase() + '.</span>'
+          : '<button class="btn btn-secondary btn-sm" data-action="open-callback">Request a call-back</button>';
+      } else {
+        control = st.done
+          ? '<span class="small">Done</span><button class="link-btn" data-action="plan-step" data-v="' + st.id + '">Undo</button>'
+          : '<button class="btn btn-secondary btn-sm" data-action="plan-step" data-v="' + st.id + '">Mark step done</button>';
+      }
+      var link = st.link ? '<a class="link-btn" href="' + T.SOURCES[st.link].url + '" target="_blank" rel="noopener noreferrer">' + T.SOURCES[st.link].org + ': ' + T.SOURCES[st.link].title + '<span class="sr-only"> (opens in a new tab)</span></a>' : '';
+      html += '<li class="plan-step' + (st.done ? ' is-done' : '') + '"><span class="step-mark" aria-hidden="true">' + (st.done ? icon('check', 22) : (i + 1)) + '</span>' +
+        '<div class="step-body"><p class="step-text">' + st.text + (st.done ? '<span class="sr-only"> (done)</span>' : '') + '</p>' +
+        '<p class="small">By ' + dayMonth(st.due) + '</p>' +
+        (passed ? '<p class="small">This date has passed. You can still do it.</p>' : '') +
+        (link ? '<p>' + link + '</p>' : '') +
+        '<div class="step-control">' + control + '</div></div></li>';
+    });
+    html += '</ol>' +
+      '<div class="reassure">' + icon('shield', 18) + '<p>Only you can see your plan. It isn’t shared with us, even if you share your health-check result.</p></div>' +
+      '<p><button class="link-btn" data-action="plan-remove">Remove this plan</button></p>' +
+      '</div><div class="cta-bar"><button class="btn btn-quiet btn-block" data-action="go" data-to="' + (state.shareSaved ? 'home' : 'share') + '">' + (state.shareSaved ? 'Back to home' : 'Continue to who sees your result') + '</button></div></div>';
+    return html;
   }
 
   /* ------------------------------------------------------------------ */
@@ -505,10 +616,10 @@
   /* Demo panel (outside the phone frame)                                */
   /* ------------------------------------------------------------------ */
 
-  var JUMPS = [['home', '1 · Home'], ['questions', '2 · Questions'], ['outlook', '3 · Outlook'], ['options', '4 · Options'], ['share', '5 · Who sees it'], ['support', 'Struggling route']];
+  var JUMPS = [['home', '1 · Home'], ['questions', '2 · Questions'], ['outlook', '3 · Outlook'], ['options', '4 · Options'], ['share', '5 · Who sees it'], ['support', 'Struggling route'], ['plan', 'My plan']];
 
   function renderDemo(route) {
-    var html = '<h2>Demo controls</h2><p class="intro">Outside the app, for trying the prototype. Everything here is fictional and stays in this browser.</p>' +
+    var html = '<h2>Demo controls</h2><p class="intro">Outside the app, for trying the prototype. Everything here is fictional and stays in this browser. <a href="index.html">About this prototype</a></p>' +
       '<section><h3>Demo date</h3><div class="demo-date">' + fullDate(state.demoDate) + '</div>' +
       '<p class="small">Fixed for the demo, three months before the fixed rate ends.</p></section>' +
       '<section><h3>Test profile</h3><div role="radiogroup" aria-label="Test profile">' +
@@ -539,7 +650,7 @@
 
   var SCREENS = {
     home: screenHome, questions: screenQuestions, support: screenSupport, outlook: screenOutlook,
-    options: screenOptions, share: screenShare, vision: screenVision, bank: screenBank
+    options: screenOptions, share: screenShare, plan: screenPlan, vision: screenVision, bank: screenBank
   };
 
   function currentRoute() {
@@ -559,6 +670,7 @@
       if (route === 'outlook' && !state.checkDone) { state.checkDone = true; save(); }
       if (route === 'share') ui.shareDraft = state.share;
       ui.sheet = null;
+      ui.sourcesOpen = false;
     }
     var app = document.getElementById('app');
     app.innerHTML = SCREENS[route]();
@@ -652,6 +764,26 @@
     'cancel-callback': function () { state.callback = null; save(); refresh(); toast('Call-back request cancelled.'); },
     'close-sheet': function () { ui.sheet = null; refresh(); },
 
+    'plan-add': function (el) {
+      var id = el.getAttribute('data-v');
+      var replacing = !!state.plan;
+      state.plan = { option: id, addedOn: state.demoDate, done: [] };
+      save(); refresh();
+      toast(replacing ? 'Your plan now follows “' + T.PLANS[id].title + '”.'
+                      : 'Added to your plan. You’ll find it on your home screen.');
+    },
+    'plan-step': function (el) {
+      if (!state.plan) return;
+      var id = el.getAttribute('data-v');
+      var i = state.plan.done.indexOf(id);
+      if (i === -1) state.plan.done.push(id); else state.plan.done.splice(i, 1);
+      save(); refresh();
+    },
+    'plan-remove': function () {
+      state.plan = null; save(); go('home');
+      toast('Plan removed.');
+    },
+
     'share-pick': function (el) { ui.shareDraft = el.getAttribute('data-v'); refresh(); },
     'share-save': function () {
       var before = state.share;
@@ -708,6 +840,11 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && ui.sheet) { ui.sheet = null; refresh(); }
   });
+
+  // Keep "Where this comes from" open across re-renders on the same screen
+  document.addEventListener('toggle', function (e) {
+    if (e.target.classList && e.target.classList.contains('sources')) ui.sourcesOpen = e.target.open;
+  }, true);
 
   window.addEventListener('hashchange', render);
   render();
