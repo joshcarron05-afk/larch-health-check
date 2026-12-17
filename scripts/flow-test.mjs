@@ -262,7 +262,7 @@ await page.goto(url + '#/share');
 const share = await text();
 check('v2 share: "Running this check doesn\'t affect your credit file"', share.includes('Running this check doesn’t affect your credit file.'));
 check('v2 share: no staff see it unless shared', share.includes('No one at Larch Bank sees your result or your answers unless you choose to share them.'));
-check('v2 share: not used for credit decisions', share.includes('Your result isn’t used for credit decisions.'));
+check('v2 share: data-use note makes no credit-decision claim', !share.includes('credit decisions'));
 check('v2 share: old "rate, limits or credit file" claim removed', !share.includes('rate, limits'));
 check('v2 share: mentions connected account when connected', share.includes('connected Alder Bank account'));
 await page.click('text=Save my choice');

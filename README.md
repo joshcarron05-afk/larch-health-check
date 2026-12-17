@@ -125,7 +125,7 @@ To update the site, drag the folder again under **Deploys**.
 ## Versions and evidence
 
 - Versions are git tags:
-  - `v1`: the version shown to the second interviewee on 15 December 2026.
+  - `v1`: the 27 November 2026 build (commit `ce024e4`). It was reviewed by the first interviewee around 2 December 2026 and by the second on 15 December 2026. Its screenshots were captured on 17 December 2026 from that commit.
   - `v2`: changes after that feedback (17 December 2026).
 - To see one: `git checkout v1`, then `git checkout main` to come back.
 - Screenshots of each version are in `screenshots/<version>/`.

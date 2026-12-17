@@ -519,7 +519,7 @@
       '<li>Running this check doesn’t affect your credit file.</li>' +
       '<li>You can withdraw it at any time.</li></ul></section>' +
       '<section class="card data-use"><h2>How your data is used</h2>' +
-      '<p>No one at Larch Bank sees your result or your answers unless you choose to share them. Your result isn’t used for credit decisions.</p></section>' +
+      '<p>No one at Larch Bank sees your result or your answers unless you choose to share them.</p></section>' +
       '</div><div class="cta-bar"><button class="btn btn-primary btn-block" data-action="share-save">Save my choice</button></div></div>';
   }
 
