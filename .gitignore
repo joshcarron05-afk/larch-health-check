@@ -3,6 +3,10 @@
 *.docx
 *.doc
 *.pptx
+*.PDF
+*.DOCX
+*.DOC
+*.PPTX
 
 # Tooling
 node_modules/
