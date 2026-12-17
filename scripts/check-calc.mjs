@@ -55,5 +55,20 @@ for (const [id, e] of Object.entries(expected)) {
   console.log(`      term +${p.extendYears} years on variable: ${C.euro(s.extend.shown)} (saves ${C.euro(s.extend.saving)}/month, about ${C.euro(s.extend.extraInterest)} more interest overall)`);
 }
 
+// v2: simulated other-bank facts (D-40). These are worked out in code from the
+// sample data; the wording is chosen from them, never generated.
+console.log('\nOther accounts (simulation, Alder Bank)');
+check('monthsRising [1,2,3,2,3,4]', C.monthsRising([1, 2, 3, 2, 3, 4]), 2);
+check('monthsRising [] ', C.monthsRising([]), 0);
+const obExpected = {
+  aoife:  { salaryIn: 3600, salaryMatches: true,  cardMonthsRising: 1, cardRisingConcern: false },
+  ciaran: { salaryIn: null, salaryMatches: false, cardMonthsRising: 0, cardRisingConcern: false },
+  niamh:  { salaryIn: null, salaryMatches: false, cardMonthsRising: 4, cardRisingConcern: true, cardFrom: 640, cardTo: 1840 }
+};
+for (const [id, e] of Object.entries(obExpected)) {
+  const f = C.otherAccountFacts(profiles[id]);
+  for (const [k, want] of Object.entries(e)) check(`${profiles[id].first}: ${k}`, f[k], want);
+}
+
 console.log(failures ? `\n${failures} check(s) failed.` : '\nAll checks passed.');
 process.exit(failures ? 1 : 0);

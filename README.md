@@ -10,9 +10,10 @@ Built as the practical step for BUU44712 Digital Entrepreneurship & AI (Trinity 
 
 | # | Screen | Status |
 |---|---|---|
-| 1 | Home, with an invitation three months before the fixed rate ends | Working |
+| 1 | Home, with an invitation three months before the fixed rate ends (before the usual fixed-rate letter), "Remind me later" and "Don't show me this again" | Working |
 | 2 | Health check questions (step 1 of 2); "Struggling" opens a call-back and MABS route | Working |
 | 3 | Your outlook: three euro scenarios, plus "Ask about this outlook" with prepared example answers | Working |
+| – | Other accounts (optional, v2): add a fictional second bank (Alder Bank) for a fuller picture, with consent, approval, Manage and Disconnect | **Simulation**, no real connection |
 | 4 | What you can do: five options, each with a trade-off and the reason it's shown | Working |
 | – | My plan: turn an option into three dated steps before 31 January, with progress shown on the home screen | Working |
 | 5 | Who sees your result: private by default, can be changed later | Working |
@@ -26,6 +27,8 @@ Screens 3 and 4 have a **"Where this comes from"** panel. It shows how the figur
 A **demo panel** beside the phone (below it on a real phone) lets testers switch between three fictional profiles (Aoife, Ciarán and Niamh), fill in sample answers, simulate the two-week reminder, reset the demo and jump to any screen. The demo date is fixed at 31 October 2026. The real date is never used.
 
 **How the AI is used:** every figure comes from the standard annuity formula in `js/calc.js`. The "Ask about this outlook" answers are prepared templates filled in with the customer's figures. They are clearly labelled, and there are no live model calls or API keys.
+
+**Open banking is a simulation.** The optional "Add accounts you hold elsewhere" step uses a fictional bank and fixed sample data. There are no real bank connections, no sign-in, no input fields and no API calls, and every screen it uses is labelled "Simulation".
 
 **Not tested by this prototype:** whether sending the invitation on **payday** increases take-up (Part 2 action plan). That needs a live pilot.
 
@@ -82,10 +85,10 @@ node scripts/flow-test.mjs
 ```
 
 ```bash
-node scripts/screenshots.mjs screenshots/v1
+node scripts/screenshots.mjs screenshots/v2
 ```
 
-`flow-test.mjs` clicks through every flow: the reminder, the questions, the struggling route, the outlook, the assistant, call-backs, sharing and withdrawing, screen 7, and running with storage blocked. `screenshots.mjs` saves a 2× image of every screen and state into the folder you name.
+`flow-test.mjs` clicks through every flow: the reminder and "Don't show me this again", the questions, the struggling route, the outlook, the assistant, call-backs, sharing and withdrawing, the open-banking simulation for all three profiles, screen 7, and running with storage blocked. It also fails if the page makes any request beyond the local test server. `screenshots.mjs` saves a 2× image of every screen and state into the folder you name.
 
 ## Deploy it for free
 
@@ -121,7 +124,10 @@ To update the site, drag the folder again under **Deploys**.
 
 ## Versions and evidence
 
-- Versions are git tags (`v1`, then `v2` after feedback). To see one: `git checkout v1`.
+- Versions are git tags:
+  - `v1`: the version shown to the second interviewee on 15 December 2026.
+  - `v2`: changes after that feedback (17 December 2026).
+- To see one: `git checkout v1`, then `git checkout main` to come back.
 - Screenshots of each version are in `screenshots/<version>/`.
 - Changes made after feedback are recorded in the change log at the end of [BUILD_LOG.md](BUILD_LOG.md).
 
@@ -131,8 +137,8 @@ To update the site, drag the folder again under **Deploys**.
 index.html              About page (where a shared link lands)
 app.html                the prototype: phone frame + demo panel
 css/styles.css          colours, fonts, layout
-js/calc.js              repayment calculations (annuity formula, rounding rule)
-js/profiles.js          the three fictional test profiles
+js/calc.js              repayment calculations (annuity formula, rounding rule), simulated other-bank facts
+js/profiles.js          the three fictional test profiles, with sample Alder Bank data
 js/content.js           wording that responds to the customer, plan steps, sources + checked date
 js/app.js               screens, navigation, saved state
 fonts/                  Inter and Space Grotesk (SIL Open Font License)
@@ -150,7 +156,7 @@ On GitHub Pages, the About page's "build log" link opens `BUILD_LOG.md` as plain
 
 ## Privacy
 
-No real personal or financial data is used anywhere. The prototype sends nothing over the network: there are no analytics, no external scripts and no API calls. The only outgoing links are to public pages of MABS, the Central Bank of Ireland and the CCPC, which open in a new tab.
+No real personal or financial data is used anywhere. The prototype sends nothing over the network: there are no analytics, no external scripts and no API calls, and the open-banking step is only a simulation. The only outgoing links are to public pages of MABS, the Central Bank of Ireland and the CCPC, which open in a new tab.
 
 ## Credits
 

@@ -412,3 +412,33 @@ ul.plain li + li { margin-top: 4px; }
   .about-hero { padding: 40px 0 36px; }
   .about-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- v2: feedback changes ---------- */
+.before-letter { font-size: 13.5px; color: var(--text) !important; margin-top: 6px !important; }
+.dont-show { margin-top: 8px; text-align: center; }
+.dont-show .link-btn { font-size: 13.5px; color: var(--muted); font-weight: 500; }
+.caveat { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; color: var(--text); margin-top: 10px !important; }
+.caveat svg { flex: none; margin-top: 2px; color: var(--primary); }
+.data-use h2 { font-size: 15px; }
+
+/* Open-banking SIMULATION (D-40): always visibly labelled */
+.sim-pill { background: #fff; color: var(--accent); border: 1.5px dashed var(--accent); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 7px; vertical-align: middle; }
+.sim-banner { flex: none; background: repeating-linear-gradient(135deg, #FBE3EF 0 10px, #F8D3E6 10px 20px); color: var(--accent); text-align: center; font-family: var(--head); font-weight: 700; font-size: 11.5px; letter-spacing: 0.04em; padding: 6px 10px; border-bottom: 1px solid #F0B9D5; }
+.ob-card { border-style: dashed; }
+.ob-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.ob-head h2 { font-size: 15px; }
+.chip-connected { display: inline-flex; align-items: center; gap: 6px; background: var(--tint); color: var(--primary); border-radius: 999px; padding: 5px 11px; font-weight: 600; font-size: 13.5px; }
+.ob-line { color: var(--text) !important; }
+.status-row .sim-pill { margin-left: 4px; }
+.kv dt .sim-pill { margin-left: 4px; }
+
+/* The fictional "Alder Bank" approval page uses its own colours so it reads as another bank */
+.alder { background: #F3F6F4; }
+.alder-head { flex: none; background: #1F5E4A; color: #fff; padding: 16px; }
+.alder-head .small { color: #CFE3DA; }
+.alder-brand { font-family: var(--head); font-weight: 700; letter-spacing: 0.1em; font-size: 16px; }
+.alder-title { font-size: 21px; color: #1F3B32; }
+.alder .scroll { background: #F3F6F4; }
+.alder .cta-bar { background: #F3F6F4; }
+.btn-alder { background: #1F5E4A; color: #fff; }
+.btn-alder:hover { background: #174A3A; }

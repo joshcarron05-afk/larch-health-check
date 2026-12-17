@@ -9,6 +9,9 @@
 (function (root) {
   'use strict';
 
+  // The fictional second bank used by the open-banking simulation (D-40)
+  var OTHER_BANK = { name: 'Alder Bank', accessDays: 180 };
+
   var BANK = {
     variableRate: 4.15,
     refixRate: 3.45,
@@ -40,6 +43,9 @@
       salaryTrend: 'Steady',
       spendingLine: 'Your energy spend is up 18% on last year. Set a budget in Insights to free up room before February.',
       spendingReason: 'Shown because your energy spend is up 18% on last year.',
+      // Simulated accounts at fictional Alder Bank (D-40): salary paid in each month,
+      // and the credit card balance at each month end, oldest first
+      otherBank: { salaryIn: [3600, 3600, 3600, 3600, 3600], cardBalances: [410, 380, 395, 360, 372] },
       sampleAnswers: { income: 'down', costs: ['energy'], comfort: 'tight' }
     }),
     ciaran: make({
@@ -58,6 +64,7 @@
       salaryTrend: 'Steady',
       spendingLine: 'Your spending is about the same as last year. Insights can show where your money goes each month.',
       spendingReason: 'Shown last because your spending is about the same as last year.',
+      otherBank: { salaryIn: null, cardBalances: [220, 180, 240, 210, 195] },
       sampleAnswers: { income: 'same', costs: ['none'], comfort: 'comfortable' }
     }),
     niamh: make({
@@ -76,11 +83,12 @@
       salaryTrend: 'Lower in October',
       spendingLine: 'Your childcare spend is up 22% on last year. Set a budget in Insights to free up room before February.',
       spendingReason: 'Shown because your childcare spend is up 22% on last year.',
+      otherBank: { salaryIn: null, cardBalances: [640, 910, 1180, 1520, 1840] },
       sampleAnswers: { income: 'down', costs: ['energy', 'childcare'], comfort: 'struggling' }
     })
   };
 
-  var api = { profiles: profiles, order: ['aoife', 'ciaran', 'niamh'], BANK: BANK };
+  var api = { profiles: profiles, order: ['aoife', 'ciaran', 'niamh'], BANK: BANK, OTHER_BANK: OTHER_BANK };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LarchProfiles = api;

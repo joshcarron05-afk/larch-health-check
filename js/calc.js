@@ -84,7 +84,38 @@
     return pct.toFixed(2) + '%';
   }
 
+  /*
+   * Open-banking simulation (D-40): facts from a profile's sample accounts at
+   * another bank. Plain arithmetic on the sample data; no AI.
+   */
+  // Number of consecutive month-on-month rises at the end of a series
+  function monthsRising(series) {
+    var n = 0;
+    for (var i = series.length - 1; i > 0; i--) {
+      if (series[i] > series[i - 1]) n++; else break;
+    }
+    return n;
+  }
+
+  function otherAccountFacts(profile) {
+    var ob = profile.otherBank || { salaryIn: null, cardBalances: [] };
+    var salary = ob.salaryIn ? ob.salaryIn[ob.salaryIn.length - 1] : null;
+    var cards = ob.cardBalances || [];
+    var rising = monthsRising(cards);
+    return {
+      salaryIn: salary,
+      // salary paid in at the other bank is within 2% of the take-home pay used
+      salaryMatches: salary !== null && Math.abs(salary - profile.takeHome) <= profile.takeHome * 0.02,
+      cardMonthsRising: rising,
+      cardRisingConcern: rising >= 3,
+      cardFrom: cards.length ? cards[cards.length - 1 - rising] : null,
+      cardTo: cards.length ? cards[cards.length - 1] : null
+    };
+  }
+
   var api = {
+    monthsRising: monthsRising,
+    otherAccountFacts: otherAccountFacts,
     monthlyRepayment: monthlyRepayment,
     scenarios: scenarios,
     addRate: addRate,

@@ -30,6 +30,9 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+// No API calls: every request must go to the local test server (v2, D-40)
+const offsite = [];
+page.on('request', (r) => { const h = new URL(r.url()).hostname; if (h !== '127.0.0.1') offsite.push(r.url()); });
 
 // hashchange renders asynchronously, so let the app settle before reading
 const settle = () => page.waitForTimeout(100);
@@ -188,6 +191,115 @@ check('switching plan replaces it', (await saved()).plan.option === 'mabs' && (a
 await page.goto(url + '#/bank');
 check('bank view never shows the plan', !(await text()).includes('plan'));
 
+// ---------------------------------------------------------------------
+// v2 changes after feedback (D-37 to D-40)
+// ---------------------------------------------------------------------
+const pick = async (id) => { await page.goto(url + '#/home'); await settle(); if (!(await page.locator(`[data-action="profile"][data-v="${id}"][aria-checked="true"]`).count())) await page.click(`[data-action="profile"][data-v="${id}"]`); await page.click('text=Reset demo'); };
+const runCheck = async () => { await page.click('[data-action="fill-sample"]'); await page.click('[data-action="to-outlook"]'); await settle(); };
+
+// D-38 (F3): invitation comes before the usual letter; "Don't show me this again"
+await pick('aoife');
+const inv = await text();
+check('v2 invitation: comes before our usual letter', inv.includes('This comes before our usual letter about your fixed rate ending'));
+check('v2 invitation: "Don\'t show me this again" next to "Remind me later"', inv.includes('Remind me later') && inv.includes('Don’t show me this again'));
+await page.click('text=Don’t show me this again');
+check('v2 don\'t show again: invitation gone, tile offers the check', !(await text()).includes('Run my health check') && (await text()).includes('Mortgage health check: not run') && (await saved()).reminder === 'dismissed');
+await page.click('text=Simulate 2 weeks later');
+check('v2 don\'t show again: no reminder 2 weeks later', !(await text()).includes('This is the one reminder'));
+await page.click('text=Reset demo');
+await page.click('text=Remind me later');
+await page.click('text=Simulate 2 weeks later');
+check('v2 final reminder offers "Don\'t show again"', (await text()).includes('Don’t show again'));
+await page.click('text=Reset demo');
+
+// D-39 (F11): outlook caveat
+await runCheck();
+const out2 = await text();
+check('v2 outlook caveat line', out2.includes('These scenarios can be wrong. If anything changes, talk to us or MABS.'));
+
+// D-40 (F7, W3): optional open-banking SIMULATION
+check('v2 OB card offered below scenarios, marked optional', out2.includes('Add accounts you hold elsewhere for a fuller picture (optional)'));
+check('v2 OB card labelled Simulation', (await page.locator('.ob-card .sim-pill').count()) === 1);
+check('v2 OB card comes after the scenarios', await page.evaluate(() => { const c = document.querySelector('.ob-card'), s = document.querySelector('.caveat'); return !!(c && s && (s.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING)); }));
+await page.click('text=See what’s shared');
+check('v2 consent route', (await route()) === '#/connect');
+const consent = await text();
+check('v2 consent: Simulation banner', (await page.locator('.sim-banner').count()) === 1 && consent.includes('Simulation'));
+check('v2 consent: fictional Alder Bank', consent.includes('Alder Bank'));
+check('v2 consent: current accounts and credit cards, read-only', consent.includes('current accounts') && consent.includes('credit cards') && consent.includes('Read-only'));
+check('v2 consent: mortgage account and payments not included', consent.includes('Your mortgage account itself') && consent.includes('Make payments'));
+check('v2 consent: access lasts 180 days', consent.includes('180 days'));
+check('v2 consent: can be withdrawn at any time', consent.includes('withdraw it at any time'));
+check('v2 consent: follows "Who sees your result?"', consent.includes('Who sees your result?'));
+check('v2 consent: no input fields', (await page.locator('#app input, #app textarea, #app select').count()) === 0);
+await page.click('text=Not now');
+check('v2 "Not now" returns to outlook, not connected', (await route()) === '#/outlook' && (await saved()).openBanking === null);
+await page.click('text=See what’s shared');
+await page.click('text=Continue to Alder Bank');
+check('v2 approve route', (await route()) === '#/connect-approve');
+const appr = await text();
+check('v2 approve: Simulation banner', (await page.locator('.sim-banner').count()) === 1);
+check('v2 approve: no login or input fields', (await page.locator('#app input, #app textarea, #app select').count()) === 0 && !/password|PIN/i.test(appr));
+check('v2 approve: access until 29 April 2027 (180 days)', appr.includes('29 April 2027'));
+await page.click('[data-action="ob-cancel"]');
+check('v2 cancel: back to outlook, not connected', (await route()) === '#/outlook' && (await saved()).openBanking === null);
+await page.click('text=See what’s shared');
+await page.click('text=Continue to Alder Bank');
+await page.click('[data-action="ob-approve"]');
+const out3 = await text();
+check('v2 approve -> outlook with "Connected: Alder Bank" chip', (await route()) === '#/outlook' && out3.includes('Connected: Alder Bank'));
+check('v2 Aoife: salary confirms income, no change', out3.includes('matches the take-home pay we used') && out3.includes('doesn’t change'));
+check('v2 connected figures unchanged (€1,156 / €1,309 / €1,444)', out3.includes('€1,156') && out3.includes('€1,309') && out3.includes('€1,444'));
+await page.goto(url + '#/home');
+const home3 = await text();
+check('v2 home: "Other accounts: 1 connected" with Simulation label', home3.includes('Other accounts: 1 connected') && (await page.locator('.status-row .sim-pill').count()) === 1);
+await page.click('.status-row >> text=Manage');
+check('v2 manage route with Simulation banner', (await route()) === '#/accounts' && (await page.locator('.sim-banner').count()) === 1);
+check('v2 manage: follows share choice (private)', (await text()).includes('Right now your result is private'));
+
+// D-37 (F4, F6): share screen wording, and screen 7 shows the account line only if shared
+await page.goto(url + '#/share');
+const share = await text();
+check('v2 share: "Running this check doesn\'t affect your credit file"', share.includes('Running this check doesn’t affect your credit file.'));
+check('v2 share: no staff see it unless shared', share.includes('No one at Larch Bank sees your result or your answers unless you choose to share them.'));
+check('v2 share: not used for credit decisions', share.includes('Your result isn’t used for credit decisions.'));
+check('v2 share: old "rate, limits or credit file" claim removed', !share.includes('rate, limits'));
+check('v2 share: mentions connected account when connected', share.includes('connected Alder Bank account'));
+await page.click('text=Save my choice');
+await page.goto(url + '#/bank');
+check('v2 bank view (private): no Alder Bank line', !(await text()).includes('Alder Bank'));
+await page.goto(url + '#/share');
+await page.click('[data-action="share-pick"][data-v="shared"]');
+await page.click('text=Save my choice');
+await page.goto(url + '#/bank');
+check('v2 bank view (shared): connected-account line, labelled Simulation', (await text()).includes('Alder Bank') && (await page.locator('dt .sim-pill').count()) === 1);
+await page.goto(url + '#/accounts');
+check('v2 manage: follows share choice (shared)', (await text()).includes('shared with our support team'));
+await page.click('[data-action="ob-disconnect"]');
+check('v2 disconnect -> home, no "Other accounts" row', (await route()) === '#/home' && !(await text()).includes('Other accounts') && (await saved()).openBanking === null);
+await page.goto(url + '#/bank');
+check('v2 bank view after disconnect: no Alder Bank line', !(await text()).includes('Alder Bank'));
+
+// The extra line for the other two profiles
+const connect = async () => { await page.click('text=See what’s shared'); await page.click('text=Continue to Alder Bank'); await page.click('[data-action="ob-approve"]'); return text(); };
+await pick('ciaran'); await runCheck();
+const ciaranOb = await connect();
+check('v2 Ciarán: nothing of concern', ciaranOb.includes('We didn’t find anything in your Alder Bank accounts that changes your outlook.') && (await page.locator('.ob-connected [data-to="options"]').count()) === 0);
+await pick('niamh'); await runCheck();
+check('v2 Niamh (struggling) still routed to support first', (await route()) === '#/support');
+await page.goto(url + '#/outlook');
+const niamhOb = await connect();
+check('v2 Niamh: card balance up in each of the last 4 months', niamhOb.includes('gone up in each of the last 4 months'));
+check('v2 Niamh: calm wording, no alarm words', !/warning|risk|danger|overspend|problem/i.test(niamhOb.split('Connected: Alder Bank')[1].split('Ask about')[0]));
+await page.click('.ob-connected >> text=See what you can do');
+check('v2 Niamh: line points to the options screen', (await route()) === '#/options');
+await page.click('text=Reset demo');
+check('v2 reset clears the simulated connection', (await saved()).openBanking === null);
+await pick('aoife');
+
+check('v2 no requests leave the local server (no API calls)', offsite.length === 0);
+if (offsite.length) console.log(offsite);
+
 // About page
 const about = await browser.newPage();
 await about.goto(site);
@@ -197,6 +309,8 @@ check('about: links to BUILD_LOG.md', (await about.locator('a[href="BUILD_LOG.md
 check('about: interviewee by role only', aboutText.includes('Treasury manager') && !/AIB/.test(aboutText));
 check('about: built vs concept', aboutText.includes('Working prototype') && aboutText.includes('Concept only'));
 check('about: fictional-data disclaimer', aboutText.includes('Larch Bank is fictional. All figures are sample data. Not financial advice.'));
+check('about: v2 open-banking simulation listed', aboutText.includes('Open banking') && aboutText.includes('simulation'));
+check('about: v2 changes after feedback section', aboutText.includes('What changed after feedback'));
 check('about: sources and checked date', (await about.locator('#about-sources a').count()) === 4 && aboutText.includes('checked 27 November 2026'));
 await about.close();
 

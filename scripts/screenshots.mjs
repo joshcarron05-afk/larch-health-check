@@ -40,7 +40,10 @@ async function open(page, st, route) {
   await page.evaluate(() => document.fonts.ready);
 }
 const toBottom = async (p) => p.evaluate(() => { const s = document.querySelector('#app .scroll'); s.scrollTop = s.scrollHeight; });
-const has = async (p, sel) => (await p.locator(sel).count()) > 0;
+const scrollTo = (sel) => async (p) => p.evaluate((q) => {
+  const el = document.querySelector(q); const sc = document.querySelector('#app .scroll');
+  if (el && sc) sc.scrollTop = el.offsetTop - sc.offsetTop - 120;
+}, sel);
 
 // Sample answers per profile (the same ones the demo panel fills in)
 const ANSWERS = {
@@ -59,6 +62,7 @@ function shotsFor(id) {
   const done = { answers: a, checkDone: true };
   const cb = { callback: { time: 'evenings', requestedOn: '2026-10-31' } };
   const plan = { plan: { option: 'refix', addedOn: '2026-10-31', done: ['compare'] } };
+  const ob = { openBanking: { bank: 'alder', connectedOn: '2026-10-31' } };
   const shots = [
     // [file name, state, route, optional steps]
     ['01-home-invitation', base(), 'home'],
@@ -97,7 +101,18 @@ function shotsFor(id) {
     ['07b-bank-view-private-callback', base({ ...done, shareSaved: true, ...cb }), 'bank'],
     ['07c-bank-view-shared', base({ ...done, shareSaved: true, share: 'shared', sharedOn: '2026-10-31', ...cb }), 'bank'],
     ['08-my-plan', base({ ...done, ...plan }), 'plan'],
-    ['08b-home-with-plan', base({ ...done, shareSaved: true, ...plan }), 'home']
+    ['08b-home-with-plan', base({ ...done, shareSaved: true, ...plan }), 'home'],
+    // v2 only (skipped when run on the v1 checkout)
+    ['01d-home-after-dont-show-again', base({ reminder: 'dismissed' }), 'home', null, 'v2'],
+    ['03f-outlook-caveat-and-other-accounts', base(done), 'outlook', scrollTo('.caveat'), 'v2'],
+    ['05d-who-sees-result-connected', base({ ...done, ...ob }), 'share', toBottom, 'v2'],
+    ['07d-bank-view-shared-connected', base({ ...done, shareSaved: true, share: 'shared', sharedOn: '2026-10-31', ...ob }), 'bank', scrollTo('.kv'), 'v2'],
+    ['09-sim-connect-consent', base(done), 'connect', null, 'v2'],
+    ['09b-sim-connect-consent-scrolled', base(done), 'connect', toBottom, 'v2'],
+    ['09c-sim-approve-at-alder-bank', base(done), 'connect-approve', null, 'v2'],
+    ['09d-sim-outlook-connected', base({ ...done, ...ob }), 'outlook', scrollTo('.ob-card'), 'v2'],
+    ['09e-sim-home-other-accounts', base({ ...done, shareSaved: true, ...ob }), 'home', null, 'v2'],
+    ['09f-sim-manage-accounts', base({ ...done, shareSaved: true, ...ob }), 'accounts', null, 'v2']
   ];
   return { base, done, shots };
 }
@@ -105,12 +120,13 @@ function shotsFor(id) {
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1160, height: 920 }, deviceScaleFactor: 2 });
 await page.goto(url);
+const isV2 = await page.evaluate(() => !!(window.LarchProfiles && window.LarchProfiles.OTHER_BANK));
 
 let count = 0;
 for (const id of Object.keys(ANSWERS)) {
   const dir = join(outDir, id);
   mkdirSync(dir, { recursive: true });
-  const { shots } = shotsFor(id);
+  const shots = shotsFor(id).shots.filter((x) => x[4] !== 'v2' || isV2);
   for (const [name, st, route, steps] of shots) {
     await open(page, st, route);
     if (steps) await steps(page);

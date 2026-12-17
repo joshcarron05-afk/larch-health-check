@@ -3,6 +3,8 @@
  *
  * Working screens (1-5):  #/home  #/questions  #/support  #/outlook  #/options  #/share
  * My plan:                #/plan
+ * Open-banking SIMULATION (v2, D-40): #/connect  #/connect-approve  #/accounts
+ *   No real bank connections, no API calls, no login fields.
  * Concept screens (6-7):  #/vision  #/bank
  *
  * State is saved in localStorage, wrapped in try/catch so the prototype still
@@ -50,7 +52,8 @@
       shareSaved: false,
       sharedOn: null,
       callback: null,              // { time, requestedOn } when requested
-      plan: null                   // { option, addedOn, done: [stepId] } (D-34)
+      plan: null,                  // { option, addedOn, done: [stepId] } (D-34)
+      openBanking: null            // SIMULATION (D-40): { bank, connectedOn } once approved
     };
   }
 
@@ -76,6 +79,11 @@
   var ui = { sheet: null, assistantQ: null, callbackDraft: null, callbackDone: false, shareDraft: null, lastRoute: null, sourcesOpen: false };
 
   function profile() { return P.profiles[state.profileId]; }
+  var OB = P.OTHER_BANK;
+  function obUntil() { return addDays(state.openBanking.connectedOn, OB.accessDays); }
+  function obLine() { return T.otherAccountLine(OB.name, C.otherAccountFacts(profile())); }
+  function simPill() { return '<span class="pill sim-pill">Simulation</span>'; }
+  function simBanner() { return '<div class="sim-banner">SIMULATION · No real bank is connected and nothing is sent anywhere</div>'; }
   function figures() { return C.scenarios(profile()); }
 
   /* ------------------------------------------------------------------ */
@@ -222,15 +230,18 @@
         '<div class="invite-icon">' + icon('house', 20) + '</div><div>' +
         '<h2 id="invite-title">Your fixed rate ends in ' + timeUntilEnd() + ', on 31 January</h2>' +
         '<p>See what it could mean for your monthly repayment. It takes about two minutes, and only you see the result unless you choose to share it.</p>' +
+        '<p class="before-letter">This comes before our usual letter about your fixed rate ending, so you have more time to plan.</p>' +
         why(T.inviteReason(p)) +
         '</div></div><div class="invite-actions">' +
         '<button class="btn btn-primary" data-action="go" data-to="questions">Run my health check</button>' +
         (final
-          ? '<button class="btn btn-quiet" data-action="dismiss-reminder">Not now</button>'
+          ? '<button class="btn btn-quiet" data-action="dismiss-reminder">Don’t show again</button>'
           : '<button class="btn btn-quiet" data-action="snooze">Remind me later</button>') +
-        '</div><p class="small">' +
+        '</div>' +
+        (final ? '' : '<p class="dont-show"><button class="link-btn" data-action="dismiss-reminder">Don’t show me this again</button></p>') +
+        '<p class="small">' +
         (final ? 'This is the one reminder we said we’d send. We won’t remind you again.'
-               : 'We’ll remind you once, in two weeks.') +
+               : 'If you choose “Remind me later”, we’ll remind you once, in two weeks.') +
         '</p></section>';
     } else if (!state.checkDone && state.reminder === 'snoozed') {
       html += '<div class="snoozed"><span>We’ll remind you once, on ' + remindOn + '.</span>' +
@@ -260,6 +271,10 @@
       var pp = planProgress();
       html += '<div class="status-row"><span class="label">Your plan: <b>' + pp.done + ' of ' + pp.total + ' done</b></span>' +
         '<button class="link-btn" data-action="go" data-to="plan">View</button></div>';
+    }
+    if (state.openBanking) {
+      html += '<div class="status-row"><span class="label">Other accounts: <b>1 connected</b> ' + simPill() + '</span>' +
+        '<button class="link-btn" data-action="go" data-to="accounts">Manage</button></div>';
     }
     if (state.callback) {
       html += '<div class="status-row"><span class="label">Call-back requested: <b>' + CALLBACK_TIMES[state.callback.time].toLowerCase() + '</b></span>' +
@@ -348,12 +363,86 @@
       row('From February', s.variable, 'If you move to our variable rate of ' + rate(p.variableRate) + ' · ' + s.variable.pct + '% of take-home pay', s.variable.diff) +
       row('If rates rise 1 point', s.rise, 'At ' + rate(s.rise.rate) + '. An illustrative rise of 1 percentage point, not a forecast · ' + s.rise.pct + '% of take-home pay', s.rise.diff) +
       '</section>' +
+      '<p class="caveat">' + icon('info', 16) + '<span>These scenarios can be wrong. If anything changes, talk to us or MABS.</span></p>' +
+      otherAccountsBlock() +
       '<div class="note">' + icon('info', 18) + '<p>' + T.personalLine(state.answers) + '</p></div>' +
       '<button class="ask" data-action="open-assistant"><span class="ask-icon">' + icon('sparkle', 18) + '</span>' +
       '<span><b>Ask about this outlook</b><span class="small">For example: why is my repayment going up?</span></span></button>' +
       '<p class="small">These are scenarios, not predictions. They use your balance of ' + euro(p.balance) + ' and ' + p.yearsLeft + ' years left, and assume take-home pay of ' + euro(p.takeHome) + ' a month.</p>' +
       sourcesPanel('outlook') +
       '</div><div class="cta-bar"><button class="btn btn-primary btn-block" data-action="go" data-to="options">See what I can do</button></div></div>';
+  }
+
+  // Open-banking SIMULATION on the outlook (D-40): optional card, or the
+  // connected chip plus one line from the combined picture
+  function otherAccountsBlock() {
+    if (!state.openBanking) {
+      return '<section class="card ob-card"><div class="ob-head"><h2>Add accounts you hold elsewhere for a fuller picture (optional)</h2>' + simPill() + '</div>' +
+        '<p>Let us read current accounts and credit cards at another bank. Your outlook above works without it.</p>' +
+        '<button class="btn btn-secondary btn-sm" data-action="go" data-to="connect">See what’s shared</button></section>';
+    }
+    var line = obLine();
+    return '<section class="card ob-card ob-connected"><div class="ob-head"><span class="chip-connected">' + icon('check', 16) + 'Connected: ' + OB.name + '</span>' + simPill() + '</div>' +
+      '<p class="ob-line">' + line.text + '</p>' +
+      (line.toOptions ? '<button class="link-btn" data-action="go" data-to="options">See what you can do</button>' : '') +
+      '</section>';
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Open-banking SIMULATION screens (D-40)                              */
+  /* ------------------------------------------------------------------ */
+
+  function screenConnect() {
+    return '<div class="screen">' + simBanner() +
+      topbar({ back: 'outlook', eyebrow: 'Optional · Simulation', title: 'Add an account from another bank' }) +
+      '<div class="scroll">' +
+      '<p>You can let us read accounts you hold at another bank, to give your health check a fuller picture. It’s optional, and your outlook works without it.</p>' +
+      '<section class="card"><div class="small">Bank (fictional)</div><h2>' + OB.name + '</h2><p>The only bank in this simulation.</p></section>' +
+      '<section class="card"><h2>What we’d see</h2><ul class="plain">' +
+      '<li>Your current accounts: balances and transactions</li>' +
+      '<li>Your credit cards: balances and transactions</li>' +
+      '<li>Read-only: we can look, but we can’t change anything</li></ul></section>' +
+      '<section class="card"><h2>What we wouldn’t see or do</h2><ul class="plain">' +
+      '<li>Your mortgage account itself</li>' +
+      '<li>Make payments or move money</li></ul></section>' +
+      '<section class="card card-tint"><div class="card-label">How long, and who sees it</div><ul class="plain">' +
+      '<li>Access lasts 180 days, then ends unless you renew it.</li>' +
+      '<li>You can withdraw it at any time from your home screen.</li>' +
+      '<li>What we find follows your choice on “Who sees your result?”: if you keep your result private, no one at Larch Bank sees it.</li></ul></section>' +
+      '</div><div class="cta-bar">' +
+      '<button class="btn btn-primary btn-block" data-action="go" data-to="connect-approve">Continue to ' + OB.name + '</button>' +
+      '<button class="btn btn-quiet btn-block" data-action="go" data-to="outlook">Not now</button></div></div>';
+  }
+
+  // A simulated approval page "at" the other bank: no login fields (D-40)
+  function screenConnectApprove() {
+    var until = fullDate(addDays(state.demoDate, OB.accessDays));
+    return '<div class="screen alder">' + simBanner() +
+      '<header class="alder-head"><div class="alder-brand">ALDER BANK</div><div class="small">Fictional bank · simulated approval page</div></header>' +
+      '<div class="scroll">' +
+      '<h1 tabindex="-1" class="alder-title">Larch Bank would like to read your accounts</h1>' +
+      '<section class="card"><dl class="kv"><dt>Current accounts</dt><dd>Read-only</dd><dt>Credit cards</dt><dd>Read-only</dd>' +
+      '<dt>Payments</dt><dd>Not allowed</dd><dt>Access until</dt><dd>' + until + '</dd></dl></section>' +
+      '<p class="small">You can withdraw access at any time. In a real connection you would sign in to ' + OB.name + ' here. This simulation has no sign-in and sends nothing anywhere.</p>' +
+      '</div><div class="cta-bar">' +
+      '<button class="btn btn-alder btn-block" data-action="ob-approve">Approve</button>' +
+      '<button class="btn btn-quiet btn-block" data-action="ob-cancel">Cancel</button></div></div>';
+  }
+
+  function screenAccounts() {
+    if (!state.openBanking) {
+      return '<div class="screen">' + simBanner() + topbar({ back: 'home', eyebrow: 'Simulation', title: 'Other accounts' }) +
+        '<div class="scroll"><section class="card"><h2>No accounts connected</h2><p>You can add one from your health-check outlook. It’s optional.</p></section></div>' +
+        '<div class="cta-bar"><button class="btn btn-quiet btn-block" data-action="go" data-to="home">Back to home</button></div></div>';
+    }
+    return '<div class="screen">' + simBanner() + topbar({ back: 'home', eyebrow: 'Simulation', title: 'Other accounts' }) +
+      '<div class="scroll">' +
+      '<section class="card"><div class="ob-head"><h2>' + OB.name + '</h2>' + simPill() + '</div>' +
+      '<dl class="kv"><dt>Connected</dt><dd>' + fullDate(state.openBanking.connectedOn) + '</dd><dt>Access until</dt><dd>' + fullDate(obUntil()) + '</dd>' +
+      '<dt>Shared</dt><dd>Current accounts, credit cards (read-only)</dd><dt>Not shared</dt><dd>Your mortgage, payments</dd></dl></section>' +
+      '<p>What we found follows your choice on “Who sees your result?”. Right now your result is <b>' + (state.checkDone && state.share === 'shared' ? 'shared with our support team' : 'private') + '</b>.</p>' +
+      '</div><div class="cta-bar"><button class="btn btn-secondary btn-block" data-action="ob-disconnect">Disconnect ' + OB.name + '</button>' +
+      '<button class="btn btn-quiet btn-block" data-action="go" data-to="home">Back to home</button></div></div>';
   }
 
   /* ------------------------------------------------------------------ */
@@ -424,9 +513,13 @@
       radio('shared', 'Share with our support team', 'A specialist can get in touch with options before February, at a time you choose.') +
       '</div>' +
       '<section class="card card-tint"><div class="card-label">What sharing means</div><ul class="plain">' +
-      '<li>We see your outlook and your answers, nothing more.</li>' +
-      '<li>It doesn’t change your rate, limits or credit file.</li>' +
+      (state.openBanking
+        ? '<li>We see your outlook, your answers and what your connected ' + OB.name + ' account showed, nothing more.</li>'
+        : '<li>We see your outlook and your answers, nothing more.</li>') +
+      '<li>Running this check doesn’t affect your credit file.</li>' +
       '<li>You can withdraw it at any time.</li></ul></section>' +
+      '<section class="card data-use"><h2>How your data is used</h2>' +
+      '<p>No one at Larch Bank sees your result or your answers unless you choose to share them. Your result isn’t used for credit decisions.</p></section>' +
       '</div><div class="cta-bar"><button class="btn btn-primary btn-block" data-action="share-save">Save my choice</button></div></div>';
   }
 
@@ -532,7 +625,9 @@
       '<dt>If rates rise 1 point</dt><dd>' + euro(s.rise.shown) + ' (+' + euro(s.rise.diff) + ')</dd>' +
       '<dt>Income outlook</dt><dd>' + INCOME_LABEL[ans.income] + '</dd>' +
       '<dt>Other costs</dt><dd>' + costsText + '</dd>' +
-      '<dt>Feels</dt><dd>' + COMFORT_LABEL[ans.comfort] + '</dd></dl>' +
+      '<dt>Feels</dt><dd>' + COMFORT_LABEL[ans.comfort] + '</dd>' +
+      (shared && state.openBanking ? '<dt>Other accounts ' + simPill() + '</dt><dd>' + T.otherAccountStaffLine(OB.name, C.otherAccountFacts(p)) + '</dd>' : '') +
+      '</dl>' +
       (cb ? '<div class="card card-tint" style="padding:10px 12px"><div class="card-label">Customer asked for</div><p style="color:var(--text)">A call-back, ' + CALLBACK_TIMES[cb.time].toLowerCase() + '</p></div>' : '') +
       '<div><div class="small"><b style="color:var(--text)">Suggested next step</b></div><p style="color:var(--text)">' + nextStep + '</p></div>' +
       '<p class="small" style="border-top:1px solid var(--border);padding-top:8px">Shared by the customer for support only. Not used for credit decisions, limits or pricing.</p>' +
@@ -616,7 +711,7 @@
   /* Demo panel (outside the phone frame)                                */
   /* ------------------------------------------------------------------ */
 
-  var JUMPS = [['home', '1 · Home'], ['questions', '2 · Questions'], ['outlook', '3 · Outlook'], ['options', '4 · Options'], ['share', '5 · Who sees it'], ['support', 'Struggling route'], ['plan', 'My plan']];
+  var JUMPS = [['home', '1 · Home'], ['questions', '2 · Questions'], ['outlook', '3 · Outlook'], ['options', '4 · Options'], ['share', '5 · Who sees it'], ['support', 'Struggling route'], ['plan', 'My plan'], ['connect', 'Other accounts (sim.)']];
 
   function renderDemo(route) {
     var html = '<h2>Demo controls</h2><p class="intro">Outside the app, for trying the prototype. Everything here is fictional and stays in this browser. <a href="index.html">About this prototype</a></p>' +
@@ -650,7 +745,8 @@
 
   var SCREENS = {
     home: screenHome, questions: screenQuestions, support: screenSupport, outlook: screenOutlook,
-    options: screenOptions, share: screenShare, plan: screenPlan, vision: screenVision, bank: screenBank
+    options: screenOptions, share: screenShare, plan: screenPlan, vision: screenVision, bank: screenBank,
+    connect: screenConnect, 'connect-approve': screenConnectApprove, accounts: screenAccounts
   };
 
   function currentRoute() {
@@ -725,7 +821,7 @@
     },
     'dismiss-reminder': function () {
       state.reminder = 'dismissed'; save(); refresh();
-      toast('No more reminders. You can still run the check from your mortgage tile.');
+      toast('We won’t show this again. You can still run the check from your mortgage tile.');
     },
 
     answer: function (el) {
@@ -782,6 +878,17 @@
     'plan-remove': function () {
       state.plan = null; save(); go('home');
       toast('Plan removed.');
+    },
+
+    'ob-approve': function () {
+      state.openBanking = { bank: 'alder', connectedOn: state.demoDate };
+      save(); go('outlook');
+      toast('Connected: ' + OB.name + ' (simulation).');
+    },
+    'ob-cancel': function () { go('outlook'); toast('Not connected. Nothing was shared.'); },
+    'ob-disconnect': function () {
+      state.openBanking = null; save(); go('home');
+      toast(OB.name + ' disconnected. We no longer read those accounts.');
     },
 
     'share-pick': function (el) { ui.shareDraft = el.getAttribute('data-v'); refresh(); },

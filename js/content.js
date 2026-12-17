@@ -226,7 +226,39 @@
   };
   var SOURCE_ORDER = ['mabs', 'cbiArrears', 'cbiCode', 'ccpc'];
 
+  /*
+   * ---------------------------------------------------------------
+   * Open-banking simulation lines (BUILD_LOG D-40; F7, W3).
+   * DRAFT WORDING: to be rewritten. The facts come from
+   * calc.otherAccountFacts(); only the words live here.
+   *   - credit card balance rising 3+ months in a row (Niamh): calm, points to options
+   *   - salary paid in matches the take-home pay used (Aoife): no change
+   *   - otherwise (Ciaran): nothing of concern
+   * ---------------------------------------------------------------
+   */
+  var OTHER_ACCOUNT_LINES_STATUS = 'DRAFT';
+
+  function otherAccountLine(bankName, f) {
+    if (f.cardRisingConcern) {
+      return { text: 'Your ' + bankName + ' credit card balance has gone up in each of the last ' + f.cardMonthsRising + ' months. That often happens when costs rise, and it\u2019s worth looking at now, while there\u2019s time. The options on the next screen may help.', toOptions: true };
+    }
+    if (f.salaryMatches) {
+      return { text: 'Your salary is paid into your ' + bankName + ' account, and it matches the take-home pay we used. Your outlook doesn\u2019t change.' };
+    }
+    return { text: 'We didn\u2019t find anything in your ' + bankName + ' accounts that changes your outlook.' };
+  }
+
+  // Short version for the support team's view (screen 7), shown only if the customer shares
+  function otherAccountStaffLine(bankName, f) {
+    if (f.cardRisingConcern) return 'Credit card at ' + bankName + ': balance up in each of the last ' + f.cardMonthsRising + ' months.';
+    if (f.salaryMatches) return 'Salary paid into ' + bankName + ' matches the income used.';
+    return 'Nothing of note in the ' + bankName + ' accounts.';
+  }
+
   var api = {
+    otherAccountLine: otherAccountLine,
+    otherAccountStaffLine: otherAccountStaffLine,
+    OTHER_ACCOUNT_LINES_STATUS: OTHER_ACCOUNT_LINES_STATUS,
     personalLine: personalLine,
     PERSONAL_LINES_STATUS: PERSONAL_LINES_STATUS,
     assistantAnswers: assistantAnswers,

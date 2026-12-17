@@ -2,7 +2,7 @@
 
 > Design options were developed with the help of AI tools (Claude and Claude Code). I reviewed them and made the final decisions recorded here.
 
-This log records each design decision in the prototype, the reason for it and the evidence it comes from. Evidence is cited by **evidence card number (E1–E24)** and **cluster (A–D)** from Part 2, Appendix B, and by the published sources cited in Part 2. No interview content is quoted or paraphrased here, because this repository is public.
+This log records each design decision in the prototype, the reason for it and the evidence it comes from. Evidence is cited by **evidence card number (E1–E24)** and **cluster (A–D)** from Part 2, Appendix B, and by the published sources cited in Part 2. Changes after the v1 feedback session are cited by that session's card numbers (F and W cards) only. No interview content is quoted or paraphrased here, because this repository is public.
 
 Clusters (Part 2, Appendix B2): **A** Reaching the right borrower · **B** The business case is real but modest · **C** Knowing creates obligations · **D** AI's role: explain now, anticipate later.
 
@@ -17,6 +17,7 @@ Larch Bank is fictional. All figures are sample data. Not financial advice.
 | pre-v1 | 24 Nov 2026 | Screens 1–5 working, screens 6–7 as concepts. Personalised outlook lines are **DRAFT** (D-15) and awaiting wording review before v1 is tagged. |
 | pre-v1 (additions) | 27 Nov 2026 | Added "Why you're seeing this" (D-32), "Where this comes from" (D-33), "My plan" (D-34) and an About page (D-35). The "why" lines are also **DRAFT**. |
 | v1 | 15 December 2026 | The version shown to the second interviewee on 15 December 2026: git tag `v1` (commit `ce024e4`). It includes D-32 to D-35, and the D-15 and D-32 lines in the wording they had then. Screenshots of every screen for all three profiles are in `screenshots/v1/`. |
+| v2 | 17 December 2026 | Changes after feedback on v1 (D-37 to D-40, and the change log at the end): git tag `v2`. Adds an optional open-banking **simulation**. Its personalised lines are **DRAFT** (D-40). Screenshots of every screen for all three profiles are in `screenshots/v2/`. |
 
 ---
 
@@ -52,7 +53,7 @@ Larch Bank is fictional. All figures are sample data. Not financial advice.
 - *Evidence:* E14; clusters A and C.
 
 **D-06 · "Remind me later" repeats once only**
-- *Decision:* The card collapses to "We'll remind you once, on 14 November." After two weeks (the demo panel button "Simulate 2 weeks later"), the card appears once more with "Not now" instead of a snooze, and says it won't remind again. The check is always available from the mortgage tile ("Mortgage health check: not run · Run it").
+- *Decision:* The card collapses to "We'll remind you once, on 14 November." After two weeks (the demo panel button "Simulate 2 weeks later"), the card appears once more with "Not now" instead of a snooze, and says it won't remind again. The check is always available from the mortgage tile ("Mortgage health check: not run · Run it"). *Changed in v2: see D-38.*
 - *Reason:* A light nudge that doesn't nag, and the tool stays customer-run.
 - *Evidence:* E13, E16, E19; cluster A.
 
@@ -154,7 +155,7 @@ Larch Bank is fictional. All figures are sample data. Not financial advice.
 ### Screen 5: Who sees your result
 
 **D-24 · Private by default, sharing is an explicit choice that can be changed or withdrawn**
-- *Decision:* "Keep it private" (labelled Default) or "Share with our support team", followed by "What sharing means": the bank sees the outlook and answers, nothing more; it doesn't change the rate, limits or credit file; it can be withdrawn at any time. The choice is saved, and the home mortgage tile then shows "Health check: Private · Change" (or "Shared with support team · Change"), which reopens this screen. Withdrawing shows "Sharing withdrawn. Your result is private again."
+- *Decision:* "Keep it private" (labelled Default) or "Share with our support team", followed by "What sharing means": the bank sees the outlook and answers, nothing more; it doesn't change the rate, limits or credit file; it can be withdrawn at any time. The choice is saved, and the home mortgage tile then shows "Health check: Private · Change" (or "Shared with support team · Change"), which reopens this screen. Withdrawing shows "Sharing withdrawn. Your result is private again." *Changed in v2: see D-37.*
 - *Reason:* Who sees the result is the tool's central design question. Making it the customer's explicit choice lets the prototype test whether customers understand and value that choice. Whether a bank could offer it is a question for Compliance and Data Protection.
 - *Evidence:* E14, E15, E24; cluster C; Part 2 insight 2.
 
@@ -231,6 +232,39 @@ These four additions raise the depth of the prototype in explanation, transparen
 - *Reason:* Free-text chat would need live AI, which would go against keeping AI to prepared explanations (D-17). Entering custom numbers would invite real personal data into a prototype built on fictional profiles (D-03). More questions would lengthen a check designed to take two minutes.
 - *Evidence:* E7, E16; cluster D; D-03, D-17.
 
+### Changes after feedback on v1 (v2)
+
+Version 1 was shown to a second interviewee on 15 December 2026. These four changes respond to that session. Each cites its feedback card only. The before-and-after table is in "Change log after feedback" below.
+
+**D-37 · "Who sees your result": a narrower credit-file claim and a plain note on data use**
+- *Decision:* The "What sharing means" list now reads: "We see your outlook and your answers, nothing more."; "Running this check doesn't affect your credit file."; "You can withdraw it at any time." The v1 bullet "It doesn't change your rate, limits or credit file." is removed. A new card, "How your data is used", says: "No one at Larch Bank sees your result or your answers unless you choose to share them. Your result isn't used for credit decisions." If another bank's accounts are connected (D-40), the first bullet adds "and what your connected Alder Bank account showed".
+- *Reason:* The v1 bullet promised more than the check itself can guarantee: rates and limits depend on other things the customer does with the bank. The new wording only claims what running the check does and doesn't do. The data-use note answers the question of who at the bank can see the result, in plain words, on the screen where the choice is made.
+- *Evidence:* F4, F6; refines D-24.
+
+**D-38 · The invitation says where it sits next to the usual letter, and can be turned off**
+- *Decision:* The invitation card adds: "This comes before our usual letter about your fixed rate ending, so you have more time to plan." Below "Run my health check" and "Remind me later" there is a text button, "Don't show me this again", and the small print reads "If you choose "Remind me later", we'll remind you once, in two weeks." On the one repeat reminder, the second button is now "Don't show again" (it was "Not now"). Either way the card goes, a message confirms "We won't show this again. You can still run the check from your mortgage tile.", and the tile shows "Mortgage health check: not run · Run it".
+- *Reason:* The check is an extra contact before a letter the customer would get anyway. Saying so explains why it arrives now and makes clear it doesn't replace the letter. A customer who doesn't want it should be able to say so the first time, not only after a reminder.
+- *Evidence:* F3; refines D-04, D-06.
+
+**D-39 · The outlook says the scenarios can be wrong**
+- *Decision:* Directly below the three scenarios, with an info icon: "These scenarios can be wrong. If anything changes, talk to us or MABS."
+- *Reason:* "Scenarios, not predictions" (D-13) explains what the figures are, but not what to do if life doesn't follow them. The line points to both the bank and an independent route, the same pair offered elsewhere (D-18, D-21).
+- *Evidence:* F11; D-13.
+
+**D-40 · Optional open banking, as a labelled simulation (DRAFT WORDING for the personalised lines)**
+- *Decision:* Below the scenarios on the outlook, an optional card: "Add accounts you hold elsewhere for a fuller picture (optional)", with "See what's shared". It is a **simulation**: there are no real bank connections, no API calls, no sign-in and no input fields. The other bank is fictional (Alder Bank), and its account data is fixed sample data in `js/profiles.js`. Every place the simulation appears is labelled "Simulation": the outlook card or connected chip, the home tile row and the bank-view row carry a dashed "Simulation" label, and the consent, approval and Manage screens carry a striped banner: "SIMULATION · No real bank is connected and nothing is sent anywhere".
+  - *Consent screen* (`#/connect`): what we'd see (current accounts and credit cards: balances and transactions, read-only); what we wouldn't see or do (the mortgage account itself, making payments or moving money); access lasts 180 days, then ends unless renewed; it can be withdrawn at any time from the home screen; what we find follows the choice on "Who sees your result?". Buttons: "Continue to Alder Bank" or "Not now".
+  - *Approval screen* (`#/connect-approve`): one simulated Alder Bank page listing current accounts and credit cards as read-only, payments as not allowed, and access until 29 April 2027 (180 days after the demo date). It says that in a real connection you would sign in to Alder Bank here, and that this simulation has no sign-in and sends nothing anywhere. Buttons: "Approve" or "Cancel".
+  - *After approval:* back to the outlook, where the card becomes a "Connected: Alder Bank" chip and one extra line. The line is chosen by code from facts worked out in `js/calc.js` (`otherAccountFacts`) and worded in `js/content.js` (`otherAccountLine`, marked DRAFT):
+    - Aoife: her salary is paid into Alder Bank and matches the take-home pay used (within 2%), so her outlook doesn't change.
+    - Ciarán: nothing found that changes the outlook.
+    - Niamh: her Alder Bank credit card balance has gone up in each of the last 4 months. The line says so calmly ("That often happens when costs rise, and it's worth looking at now, while there's time.") and links to the options screen. A balance counts as rising only after 3 or more consecutive monthly rises.
+  - None of the figures on the outlook change, and no figure comes from AI.
+  - *Home tile:* "Other accounts: 1 connected · Manage". The Manage screen (`#/accounts`) shows the connection date, access-until date, what is and isn't shared, and whether the result is currently private or shared, with "Disconnect Alder Bank". Disconnecting, resetting the demo or switching profile removes the connection.
+  - *Follows the share choice:* the share screen mentions the connected account when there is one. Screen 7 shows an "Other accounts" row (labelled Simulation) only if the result is shared and an account is connected. With a private result, nothing about the other bank appears.
+- *Reason:* A check that only sees one bank's accounts can miss what is happening elsewhere. Keeping it optional, after the outlook, means the core check stays two minutes and works without it. Building it as a clearly labelled simulation lets the flow and the consent wording be tested without real data or real connections (D-03). Making the extra data follow the same share choice as the result keeps one privacy rule for everything the check knows (D-23, D-24). The personalised lines speak about the customer's own spending, so their tone is a risk control and they stay DRAFT until reviewed (D-15).
+- *Evidence:* F7, W3; tone E16; privacy rule cluster C.
+
 ### Repository
 
 **D-31 · Public repository rules**
@@ -251,20 +285,30 @@ These issues weren't visible in the static concept screens. They surfaced when t
 5. **Timing copy** (D-04). The concept card named a date, while the action plan named "3 months". Fixing the demo date made both consistent.
 6. **"Change this in Settings"** (D-24) pointed to a screen that didn't exist. The change now lives on the mortgage tile.
 7. **The rules had changed since the concept was drawn** (D-33). When the sources were checked on 27 November 2026, the Central Bank's Code of Conduct on Mortgage Arrears turned out to have been revoked in March 2026. Its protections now sit in the Consumer Protection Code as the conduct requirements for mortgage arrears. The panel links the Central Bank's current pages and explains the change rather than linking the old code. Sources in a tool like this need a checked date and a re-check routine.
+8. **Connected data needs the same privacy rule as the result** (D-40). Adding a second bank's accounts raised a question the v1 screens never had to answer: if the result is private but an account is connected, can the bank see what the other account showed? The simulation applies the one rule (it follows "Who sees your result?"), and the consent, Manage and share screens all have to say so.
+9. **A pattern needs a threshold, and someone has to own it** (D-40). Aoife's sample card balance also went up last month. Flagging every rise would make the line noisy and alarming, so the simulation only mentions a balance after 3 consecutive monthly rises. Any threshold is a judgement about what the bank has noticed and what it says about it, which is cluster C in practice.
 
 ---
 
-## Open items before v1
+## Open items
 
 - [ ] Review and approve the DRAFT personalised lines (D-15, `js/content.js`).
 - [ ] Review and approve the DRAFT "why" lines (D-32, `js/content.js`).
 - [ ] Open each source link in a browser to confirm it (D-33), and update `SOURCES_CHECKED` if the date changes.
-- [ ] Tag `v1`, then save screenshots to `screenshots/v1/` with `node scripts/screenshots.mjs screenshots/v1`.
+- [x] Tag `v1`, then save screenshots to `screenshots/v1/` with `node scripts/screenshots.mjs screenshots/v1`.
+- [ ] Review and approve the DRAFT open-banking lines (D-40, `js/content.js`: `otherAccountLine` and `otherAccountStaffLine`).
+- [ ] Screen 7 still tells staff "Not used for credit decisions, limits or pricing." (D-26). It is kept as an instruction to staff, but after D-37 it says more than the customer is told. Decide whether to keep it, and confirm with Compliance whether a bank could commit to it.
+- [x] Tag `v2`, then save screenshots to `screenshots/v2/`.
 
 ## Change log after feedback
 
-*(To be filled in after feedback on v1: what changed, why, and the feedback it responds to, with before and after screenshots.)*
+Feedback on v1 (tag `v1`, shown on 15 December 2026) led to v2 (tag `v2`). Screenshot paths are for Aoife unless stated. The same shots exist for `ciaran/` and `niamh/`.
 
 | Change | Reason / feedback | Before (v1) | After (v2) |
 |---|---|---|---|
-| | | | |
+| "Who sees your result": the credit-file claim is narrowed to "Running this check doesn't affect your credit file." A "How your data is used" note says no one at the bank sees the result unless you share it, and it isn't used for credit decisions (D-37). | F4, F6 | "It doesn't change your rate, limits or credit file." No data-use note. `screenshots/v1/aoife/05b-who-sees-result-scrolled.png` | `screenshots/v2/aoife/05b-who-sees-result-scrolled.png` |
+| Invitation: says it comes before the usual fixed-rate letter, and adds "Don't show me this again" next to "Remind me later". The repeat reminder's "Not now" becomes "Don't show again" (D-38). | F3 | No mention of the letter; turning it off was only possible on the repeat reminder ("Not now"). `screenshots/v1/aoife/01-home-invitation.png`, `01c-home-reminder-repeat.png` | `screenshots/v2/aoife/01-home-invitation.png`, `01c-home-reminder-repeat.png`, `01d-home-after-dont-show-again.png` |
+| Outlook: "These scenarios can be wrong. If anything changes, talk to us or MABS." below the scenarios (D-39). | F11 | Not present. `screenshots/v1/aoife/03b-outlook-scrolled.png` | `screenshots/v2/aoife/03f-outlook-caveat-and-other-accounts.png` |
+| Optional open banking, as a labelled simulation with a fictional Alder Bank: consent, one approval screen, a "Connected: Alder Bank" chip with one DRAFT line per profile, a home-tile row with Manage and Disconnect, and screen 7 shows it only if shared (D-40). | F7, W3 | Not present. | `screenshots/v2/aoife/09-sim-connect-consent.png` to `09f-sim-manage-accounts.png`; `screenshots/v2/niamh/09d-sim-outlook-connected.png`; `screenshots/v2/aoife/05d-who-sees-result-connected.png`; `screenshots/v2/niamh/07d-bank-view-shared-connected.png` |
+
+Tests updated for v2: `scripts/check-calc.mjs` checks the simulated other-bank facts for all three profiles, and `scripts/flow-test.mjs` checks each change above, that there are no input fields on the simulated screens, and that the page makes no requests beyond the local test server.
