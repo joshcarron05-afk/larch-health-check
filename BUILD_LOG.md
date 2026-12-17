@@ -239,7 +239,7 @@ Version 1, the 27 November 2026 build, was reviewed by the first interviewee aro
 
 **D-37 · "Who sees your result": a narrower credit-file claim and a plain note on data use**
 - *Decision:* The "What sharing means" list now reads: "We see your outlook and your answers, nothing more."; "Running this check doesn't affect your credit file."; "You can withdraw it at any time." The v1 bullet "It doesn't change your rate, limits or credit file." is removed. A new card, "How your data is used", says: "No one at Larch Bank sees your result or your answers unless you choose to share them." It makes no claim about credit decisions. If another bank's accounts are connected (D-40), the first bullet adds "and what your connected Alder Bank account showed".
-- *Reason:* The v1 bullet promised more than the check itself can guarantee: rates and limits depend on other things the customer does with the bank. The new wording only claims what running the check does and doesn't do. The data-use note answers the question of who at the bank can see the result, in plain words, on the screen where the choice is made. The note as first committed at tag `v2` also said "Your result isn't used for credit decisions."; that sentence was removed on 17 December 2026, because, like the v1 bullet, it promised more than the check itself can guarantee.
+- *Reason:* The v1 bullet promised more than the check itself can guarantee: rates and limits depend on other things the customer does with the bank. The new wording only claims what running the check does and doesn't do. The data-use note answers the question of who at the bank can see the result, in plain words, on the screen where the choice is made. An earlier v2 draft of the note also said "Your result isn't used for credit decisions."; that sentence was removed on 17 December 2026, because, like the v1 bullet, it promised more than the check itself can guarantee.
 - *Evidence:* F4, F6, G3; refines D-24.
 
 **D-38 · The invitation says where it sits next to the usual letter, and can be turned off**
@@ -298,7 +298,7 @@ These issues weren't visible in the static concept screens. They surfaced when t
 - [ ] Open each source link in a browser to confirm it (D-33), and update `SOURCES_CHECKED` if the date changes.
 - [x] Tag `v1`, then save screenshots to `screenshots/v1/` with `node scripts/screenshots.mjs screenshots/v1`.
 - [ ] Review and approve the DRAFT open-banking lines (D-40, `js/content.js`: `otherAccountLine` and `otherAccountStaffLine`).
-- [ ] Screen 7 still tells staff "Not used for credit decisions, limits or pricing." (D-26). It is kept as an instruction to staff, but after D-37 it says more than the customer is told. Decide whether to keep it, and confirm with Compliance whether a bank could commit to it.
+- [x] Screen 7 still tells staff "Not used for credit decisions, limits or pricing." (D-26). It is kept as an instruction to staff, but after D-37 it says more than the customer is told. Decide whether to keep it, and confirm with Compliance whether a bank could commit to it. Removed on 17 December 2026 for the same reason as D-37.
 - [x] Tag `v2`, then save screenshots to `screenshots/v2/`.
 
 ## Change log after feedback

@@ -630,7 +630,7 @@
       '</dl>' +
       (cb ? '<div class="card card-tint" style="padding:10px 12px"><div class="card-label">Customer asked for</div><p style="color:var(--text)">A call-back, ' + CALLBACK_TIMES[cb.time].toLowerCase() + '</p></div>' : '') +
       '<div><div class="small"><b style="color:var(--text)">Suggested next step</b></div><p style="color:var(--text)">' + nextStep + '</p></div>' +
-      '<p class="small" style="border-top:1px solid var(--border);padding-top:8px">Shared by the customer for support only. Not used for credit decisions, limits or pricing.</p>' +
+      '<p class="small" style="border-top:1px solid var(--border);padding-top:8px">Shared by the customer for support only.</p>' +
       (usingSample && !shared ? '<p class="small"><i>Example values: this profile hasn’t answered the questions in this demo.</i></p>' : '') +
       '</section>';
 

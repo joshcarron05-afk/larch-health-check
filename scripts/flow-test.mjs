@@ -118,7 +118,7 @@ await page.click('[data-v="shared"]');
 await page.click('text=Save my choice');
 check('home tile shows shared', (await text()).includes('Shared with support team'));
 await page.goto(url + '#/bank');
-check('bank view (shared) carries support-only notice', (await text()).includes('Not used for credit decisions, limits or pricing.'));
+check('bank view (shared) carries support-only notice, with no credit-decision claim', (await text()).includes('Shared by the customer for support only.') && !(await text()).includes('credit decisions'));
 await page.goto(url + '#/home');
 await page.click('text=Change');
 await page.click('[data-v="private"]');
