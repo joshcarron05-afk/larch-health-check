@@ -16,3 +16,6 @@ screenshots/latest/
 # OS clutter
 .DS_Store
 Thumbs.db
+
+# Rendered walkthrough video (made by scripts/record-walkthrough.mjs)
+video/
