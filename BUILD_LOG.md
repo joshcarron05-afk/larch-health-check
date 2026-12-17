@@ -16,7 +16,7 @@ Larch Bank is fictional. All figures are sample data. Not financial advice.
 |---|---|---|
 | pre-v1 | 24 Nov 2026 | Screens 1–5 working, screens 6–7 as concepts. Personalised outlook lines are **DRAFT** (D-15) and awaiting wording review before v1 is tagged. |
 | pre-v1 (additions) | 27 Nov 2026 | Added "Why you're seeing this" (D-32), "Where this comes from" (D-33), "My plan" (D-34) and an About page (D-35). The "why" lines are also **DRAFT**. |
-| v1 | — | To be tagged once the D-15 wording is reviewed. Screenshots go in `screenshots/v1/`. |
+| v1 | 15 December 2026 | The version shown to the second interviewee on 15 December 2026: git tag `v1` (commit `ce024e4`). It includes D-32 to D-35, and the D-15 and D-32 lines in the wording they had then. Screenshots of every screen for all three profiles are in `screenshots/v1/`. |
 
 ---
 

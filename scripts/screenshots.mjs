@@ -1,5 +1,8 @@
-// Takes a screenshot of every screen and key state of the prototype.
+// Takes a screenshot of every screen and key state of the prototype,
+// for all three test profiles.
 // Usage: node scripts/screenshots.mjs screenshots/v1
+// Output: <dir>/aoife/, <dir>/ciaran/, <dir>/niamh/ (every screen per profile)
+//         <dir>/ (About page, concept screen 6, desktop and real-phone views)
 // Needs Playwright with Chromium (npm i -D playwright && npx playwright install chromium).
 // Serves the site itself on a temporary local port; no other server needed.
 import { createRequire } from 'node:module';
@@ -27,6 +30,8 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const site = `http://127.0.0.1:${server.address().port}/`;
 const url = `${site}app.html`;
+const KEY = 'larch-health-check-v1';
+
 let n = 0;
 // Load a fresh copy of the page with the given saved state and route
 async function open(page, st, route) {
@@ -34,99 +39,107 @@ async function open(page, st, route) {
   await page.goto(`${url}?n=${++n}#/${route}`);
   await page.evaluate(() => document.fonts.ready);
 }
-const KEY = 'larch-health-check-v1';
+const toBottom = async (p) => p.evaluate(() => { const s = document.querySelector('#app .scroll'); s.scrollTop = s.scrollHeight; });
+const has = async (p, sel) => (await p.locator(sel).count()) > 0;
 
-const base = (over = {}) => ({
-  v: 1, profileId: 'aoife', demoDate: '2026-10-31', simulated: false, reminder: 'active',
-  answers: { income: null, costs: [], comfort: null }, checkDone: false,
-  share: 'private', shareSaved: false, sharedOn: null, callback: null, ...over
-});
-const aoifeAnswers = { income: 'down', costs: ['energy'], comfort: 'tight' };
+// Sample answers per profile (the same ones the demo panel fills in)
+const ANSWERS = {
+  aoife: { income: 'down', costs: ['energy'], comfort: 'tight' },
+  ciaran: { income: 'same', costs: ['none'], comfort: 'comfortable' },
+  niamh: { income: 'down', costs: ['energy', 'childcare'], comfort: 'struggling' }
+};
 
-// [file name, state, route, optional steps]
-const shots = [
-  ['01-home-invitation', base(), 'home'],
-  ['01b-home-reminder-snoozed', base({ reminder: 'snoozed' }), 'home'],
-  ['01c-home-reminder-repeat', base({ reminder: 'final', simulated: true, demoDate: '2026-11-14' }), 'home'],
-  ['02-questions-empty', base(), 'questions'],
-  ['02b-questions-answered', base({ answers: aoifeAnswers }), 'questions'],
-  ['02c-struggling-route', base({ profileId: 'niamh', answers: { income: 'down', costs: ['energy', 'childcare'], comfort: 'struggling' } }), 'support'],
-  ['03-outlook', base({ answers: aoifeAnswers }), 'outlook'],
-  ['03b-outlook-scrolled', base({ answers: aoifeAnswers }), 'outlook', async (p) => {
-    await p.evaluate(() => { const s = document.querySelector('#app .scroll'); s.scrollTop = s.scrollHeight; });
-  }],
-  ['03c-ask-about-outlook', base({ answers: aoifeAnswers, checkDone: true }), 'outlook', async (p) => {
-    await p.click('[data-action="open-assistant"]');
-    await p.click('[data-q="why"]');
-  }],
-  ['03d-ask-cant-pay', base({ answers: aoifeAnswers, checkDone: true }), 'outlook', async (p) => {
-    await p.click('[data-action="open-assistant"]');
-    await p.click('[data-q="cantpay"]');
-  }],
-  ['04-options', base({ answers: aoifeAnswers, checkDone: true }), 'options'],
-  ['04b-options-scrolled', base({ answers: aoifeAnswers, checkDone: true }), 'options', async (p) => {
-    await p.evaluate(() => { const s = document.querySelector('#app .scroll'); s.scrollTop = s.scrollHeight; });
-  }],
-  ['04c-callback-request', base({ answers: aoifeAnswers, checkDone: true }), 'options', async (p) => {
-    await p.click('[data-action="open-callback"]');
-    await p.click('[data-action="cb-pick"][data-v="evenings"]');
-  }],
-  ['05-who-sees-result', base({ answers: aoifeAnswers, checkDone: true }), 'share'],
-  ['05b-home-after-check', base({ answers: aoifeAnswers, checkDone: true, shareSaved: true }), 'home'],
-  ['06-vision-concept', base(), 'vision'],
-  ['07-bank-view-private', base({ answers: aoifeAnswers, checkDone: true, shareSaved: true }), 'bank'],
-  ['07b-bank-view-private-callback', base({ answers: aoifeAnswers, checkDone: true, shareSaved: true, callback: { time: 'evenings', requestedOn: '2026-10-31' } }), 'bank'],
-  ['07c-bank-view-shared', base({ answers: aoifeAnswers, checkDone: true, shareSaved: true, share: 'shared', sharedOn: '2026-10-31', callback: { time: 'evenings', requestedOn: '2026-10-31' } }), 'bank'],
-  ['profile-ciaran-outlook', base({ profileId: 'ciaran', answers: { income: 'same', costs: ['none'], comfort: 'comfortable' } }), 'outlook'],
-  ['03e-outlook-sources-open', base({ answers: aoifeAnswers }), 'outlook', async (p) => {
-    await p.click('.sources summary');
-    await p.evaluate(() => { const s = document.querySelector('#app .scroll'); s.scrollTop = s.scrollHeight; });
-  }],
-  ['04d-options-why-and-plan', base({ answers: aoifeAnswers, checkDone: true }), 'options', async (p) => {
-    await p.click('[data-action="plan-add"][data-v="refix"]');
-    await p.waitForTimeout(3400); // let the toast clear
-  }],
-  ['04e-options-sources-open', base({ answers: aoifeAnswers, checkDone: true }), 'options', async (p) => {
-    await p.click('.sources summary');
-    await p.evaluate(() => { const s = document.querySelector('#app .scroll'); s.scrollTop = s.scrollHeight; });
-  }],
-  ['08-my-plan', base({ answers: aoifeAnswers, checkDone: true, plan: { option: 'refix', addedOn: '2026-10-31', done: ['compare'] } }), 'plan'],
-  ['08b-home-with-plan', base({ answers: aoifeAnswers, checkDone: true, shareSaved: true, plan: { option: 'refix', addedOn: '2026-10-31', done: ['compare'] } }), 'home'],
-  ['profile-niamh-outlook', base({ profileId: 'niamh', answers: { income: 'down', costs: ['energy', 'childcare'], comfort: 'struggling' } }), 'outlook'],
-];
-
-const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 760 + 400, height: 920 }, deviceScaleFactor: 2 });
-await page.goto(url);
-
-for (const [name, st, route, steps] of shots) {
-  await open(page, st, route);
-  if (steps) await steps(page);
-  await page.waitForTimeout(250);
-  await page.locator('#phone').screenshot({ path: `${outDir}/${name}.png` });
-  console.log('saved', name);
+function shotsFor(id) {
+  const base = (over = {}) => ({
+    v: 1, profileId: id, demoDate: '2026-10-31', simulated: false, reminder: 'active',
+    answers: { income: null, costs: [], comfort: null }, checkDone: false,
+    share: 'private', shareSaved: false, sharedOn: null, callback: null, plan: null, ...over
+  });
+  const a = ANSWERS[id];
+  const done = { answers: a, checkDone: true };
+  const cb = { callback: { time: 'evenings', requestedOn: '2026-10-31' } };
+  const plan = { plan: { option: 'refix', addedOn: '2026-10-31', done: ['compare'] } };
+  const shots = [
+    // [file name, state, route, optional steps]
+    ['01-home-invitation', base(), 'home'],
+    ['01b-home-reminder-snoozed', base({ reminder: 'snoozed' }), 'home'],
+    ['01c-home-reminder-repeat', base({ reminder: 'final', simulated: true, demoDate: '2026-11-14' }), 'home'],
+    ['02-questions-empty', base(), 'questions'],
+    ['02b-questions-answered', base({ answers: a }), 'questions'],
+    ['02c-struggling-route', base({ answers: { ...a, comfort: 'struggling' } }), 'support'],
+    ['03-outlook', base({ answers: a }), 'outlook'],
+    ['03b-outlook-scrolled', base({ answers: a }), 'outlook', toBottom],
+    ['03c-ask-why-going-up', base(done), 'outlook', async (p) => {
+      await p.click('[data-action="open-assistant"]'); await p.click('[data-q="why"]');
+    }],
+    ['03d-ask-cant-pay', base(done), 'outlook', async (p) => {
+      await p.click('[data-action="open-assistant"]'); await p.click('[data-q="cantpay"]');
+    }],
+    ['03e-outlook-sources-open', base(done), 'outlook', async (p) => {
+      await p.click('.sources summary'); await toBottom(p);
+    }],
+    ['04-options', base(done), 'options'],
+    ['04b-options-scrolled', base(done), 'options', toBottom],
+    ['04c-callback-request', base(done), 'options', async (p) => {
+      await p.click('[data-action="open-callback"]'); await p.click('[data-action="cb-pick"][data-v="evenings"]');
+    }],
+    ['04d-options-why-and-plan', base(done), 'options', async (p) => {
+      await p.click('[data-action="plan-add"][data-v="refix"]');
+      await p.waitForTimeout(3400); // let the toast clear
+    }],
+    ['04e-options-sources-open', base(done), 'options', async (p) => {
+      await p.click('.sources summary'); await toBottom(p);
+    }],
+    ['05-who-sees-result', base(done), 'share'],
+    ['05b-who-sees-result-scrolled', base(done), 'share', toBottom],
+    ['05c-home-after-check', base({ ...done, shareSaved: true }), 'home'],
+    ['07-bank-view-private', base({ ...done, shareSaved: true }), 'bank'],
+    ['07b-bank-view-private-callback', base({ ...done, shareSaved: true, ...cb }), 'bank'],
+    ['07c-bank-view-shared', base({ ...done, shareSaved: true, share: 'shared', sharedOn: '2026-10-31', ...cb }), 'bank'],
+    ['08-my-plan', base({ ...done, ...plan }), 'plan'],
+    ['08b-home-with-plan', base({ ...done, shareSaved: true, ...plan }), 'home']
+  ];
+  return { base, done, shots };
 }
 
-// About page (landing), desktop full page and phone
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1160, height: 920 }, deviceScaleFactor: 2 });
+await page.goto(url);
+
+let count = 0;
+for (const id of Object.keys(ANSWERS)) {
+  const dir = join(outDir, id);
+  mkdirSync(dir, { recursive: true });
+  const { shots } = shotsFor(id);
+  for (const [name, st, route, steps] of shots) {
+    await open(page, st, route);
+    if (steps) await steps(page);
+    await page.waitForTimeout(250);
+    await page.locator('#phone').screenshot({ path: join(dir, `${name}.png`) });
+    count++;
+  }
+  console.log(`saved ${shots.length} screens for ${id}`);
+}
+
+// Profile-independent: concept screen 6, About page, desktop and real-phone views
+const aoife = shotsFor('aoife');
+await open(page, aoife.base(), 'vision');
+await page.locator('#phone').screenshot({ path: join(outDir, '06-vision-concept.png') });
+await open(page, aoife.base(), 'home');
+await page.screenshot({ path: join(outDir, 'desktop-with-demo-panel.png') });
 await page.goto(site);
 await page.evaluate(() => document.fonts.ready);
-await page.screenshot({ path: `${outDir}/00-about-desktop.png`, fullPage: true });
-console.log('saved 00-about-desktop');
-
-// Full page (phone + demo panel) on desktop, and a real-phone viewport
-await open(page, base(), 'home');
-await page.screenshot({ path: `${outDir}/desktop-with-demo-panel.png` });
-console.log('saved desktop-with-demo-panel');
+await page.screenshot({ path: join(outDir, '00-about-desktop.png'), fullPage: true });
 
 const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 await mobile.goto(url);
-await open(mobile, base({ answers: aoifeAnswers }), 'outlook');
-await mobile.screenshot({ path: `${outDir}/real-phone-390.png` });
-console.log('saved real-phone-390');
+await open(mobile, aoife.base({ answers: ANSWERS.aoife }), 'outlook');
+await mobile.screenshot({ path: join(outDir, 'real-phone-390.png') });
 await mobile.goto(site);
 await mobile.evaluate(() => document.fonts.ready);
-await mobile.screenshot({ path: `${outDir}/00-about-phone.png`, fullPage: true });
-console.log('saved 00-about-phone');
+await mobile.screenshot({ path: join(outDir, '00-about-phone.png'), fullPage: true });
+count += 5;
 
 await browser.close();
 server.close();
+console.log(`${count} screenshots in ${outDir}`);
