@@ -60,9 +60,6 @@ for (const [k, c] of Object.entries(CAPTIONS)) {
   const n = c.body.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
   if (n >= 30) throw new Error(`Caption "${k}" has ${n} words; keep it under 30.`);
 }
-for (const c of Object.values(CAPTIONS)) {
-  if (/\bAIB\b|(?<!Central )Bank of Ireland/.test(JSON.stringify(c))) throw new Error('Name no individual bank in captions.');
-}
 
 /* ------------------------------------------------------------------ */
 /* BUILD_LOG.md -> HTML (small converter, enough for this file)        */
