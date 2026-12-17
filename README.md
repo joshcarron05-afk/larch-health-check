@@ -152,7 +152,7 @@ BUILD_LOG.md            design decisions, reasons and evidence
 
 The source links and their "Checked" date are kept in one place: `SOURCES` and `SOURCES_CHECKED` in `js/content.js`. When you re-check the links, update the date there. It appears on screens 3 and 4 and on the About page.
 
-On GitHub Pages, the About page's "build log" link opens `BUILD_LOG.md` as plain text. Once the repository exists, you can point that link at the repository's `BUILD_LOG.md` page so it displays formatted.
+The About page's "build log" link points at `BUILD_LOG.md` on GitHub (`joshcarron05-afk/larch-health-check`), where it displays formatted. The repository must be public for visitors to open it. If the repository moves or is renamed, update that link in `index.html` and in `scripts/flow-test.mjs`.
 
 ## Privacy
 

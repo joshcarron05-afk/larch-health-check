@@ -226,6 +226,7 @@ These four additions raise the depth of the prototype in explanation, transparen
 - *Decision:* `index.html` is now a short landing page, and the prototype moves to `app.html`, so a shared link lands on the explanation first. The page covers the problem in two sentences, how it works in three steps, what's built and what's only a concept, how AI is used, the evidence base (an interview with a Treasury manager at an Irish bank, described by role only, plus the Central Bank and research sources cited in Part 2), a link to this build log, the four real sources with their checked date, and the fictional-data disclaimer. It doesn't quote or paraphrase the interview or name the bank. The demo panel links back to it ("About this prototype").
 - *Reason:* People trying the prototype, including the interviewee and markers, need the context before the phone screen, and the evidence base should be visible without opening the report.
 - *Evidence:* Part 2 action plan; module interview-ethics guidance; D-31.
+- *Changed after v2 (17 December 2026):* the "build log" link now opens this file on GitHub (`joshcarron05-afk/larch-health-check`), not the raw file. On GitHub Pages the raw file opens as unformatted plain text; GitHub displays it formatted. It opens in a new tab and needs the repository to be public.
 
 **D-36 · Deliberately left out for now**
 - *Decision:* No free-text chat, no mode for entering your own numbers, and no extra questions.

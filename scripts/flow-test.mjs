@@ -305,7 +305,7 @@ const about = await browser.newPage();
 await about.goto(site);
 const aboutText = await about.locator('body').innerText();
 check('about: links to the prototype', (await about.locator('a[href="app.html"]').count()) >= 1);
-check('about: links to BUILD_LOG.md', (await about.locator('a[href="BUILD_LOG.md"]').count()) === 1);
+check('about: links to BUILD_LOG.md on GitHub', (await about.locator('a[href="https://github.com/joshcarron05-afk/larch-health-check/blob/main/BUILD_LOG.md"]').count()) === 1);
 check('about: interviewee by role only', aboutText.includes('Treasury manager') && !/AIB/.test(aboutText));
 check('about: built vs concept', aboutText.includes('Working prototype') && aboutText.includes('Concept only'));
 check('about: fictional-data disclaimer', aboutText.includes('Larch Bank is fictional. All figures are sample data. Not financial advice.'));
