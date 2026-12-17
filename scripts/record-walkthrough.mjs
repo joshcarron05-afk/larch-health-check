@@ -37,6 +37,8 @@ const CAPTIONS = {
     body: 'v2 says the check comes before the usual fixed-rate letter, and adds “Don’t show me this again” next to “Remind me later”.', chips: ['F3'] },
   questions: { kicker: '2 · Questions', title: 'Three questions, no score',
     body: 'Her account details are filled in. She answers three forward-looking questions. Anyone who picks “Struggling” goes straight to support.' },
+  struggling: { kicker: 'Another profile · Niamh', title: 'Struggling? A clear route to support first',
+    body: 'Niamh says repayments are a struggle, so she sees a call-back and free MABS advice before any figures. Her outlook is still one tap away.', chips: ['G4'] },
   outlook: { kicker: '3 · Outlook', title: 'Her repayment, in euro',
     body: 'From February, €1,309 on the variable rate: €153 more a month. These are scenarios, not predictions, and v2 says they can be wrong.' },
   ask: { kicker: '3 · Outlook', title: 'Prepared answers, not live AI',
@@ -208,6 +210,11 @@ body.build #build { opacity:1; transform:none; }
 #card h1 { font-family:var(--head); font-weight:700; font-size:104px; line-height:1.02; margin:34px 0 26px; max-width:1300px; letter-spacing:-.015em; }
 #card p { font-size:38px; line-height:1.4; margin:0; opacity:.95; max-width:1300px; }
 #card .foot { position:absolute; left:180px; right:180px; bottom:70px; display:flex; justify-content:space-between; font-size:22px; opacity:.85; }
+#curtain { position:absolute; inset:0; z-index:3; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; color:#fff;
+  background:linear-gradient(160deg, #5A1870 0%, var(--primary) 50%, var(--accent) 100%); opacity:0; transition:opacity .35s ease; pointer-events:none; }
+#curtain.on { opacity:1; }
+#curtain small { font-family:var(--head); font-weight:700; letter-spacing:.12em; font-size:15px; text-transform:uppercase; opacity:.85; }
+#curtain b { font-family:var(--head); font-weight:700; font-size:40px; }
 #cursor { position:absolute; left:0; top:0; width:40px; height:40px; z-index:10; pointer-events:none; transition:opacity .3s ease; filter:drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
 .ripple { position:absolute; z-index:9; width:24px; height:24px; margin:-12px 0 0 -12px; border-radius:50%; border:4px solid var(--accent); background:rgba(194,24,122,.18); animation:rip .65s ease-out forwards; pointer-events:none; }
 @keyframes rip { to { transform:scale(3.6); opacity:0; } }
@@ -216,7 +223,7 @@ body.build #build { opacity:1; transform:none; }
 <div class="brand"><i></i>LARCH BANK · MORTGAGE HEALTH CHECK</div>
 <section id="caption" class="out"><div class="kicker"></div><h1></h1><p></p><div class="chips"></div></section>
 <figure class="fig" id="v1" style="margin:0"><div class="label"><span>v1 (27 Nov)</span></div><div class="bezel"><div class="screen"><img alt=""></div></div></figure>
-<figure class="fig" id="v2" style="margin:0"><div class="label"><span>v2 (after review)</span></div><div class="bezel"><div class="screen"><iframe name="app" src="app.html#/home" title="Prototype"></iframe></div></div></figure>
+<figure class="fig" id="v2" style="margin:0"><div class="label"><span>v2 (after review)</span></div><div class="bezel"><div class="screen"><iframe name="app" src="app.html#/home" title="Prototype"></iframe><div id="curtain"><small></small><b></b></div></div></div></figure>
 <div id="hl"></div>
 <section id="build"><div id="log"><div class="chrome">BUILD_LOG.md<em>${DECISIONS} decisions · each with a reason and evidence</em></div><div id="logscroll"><div id="loginner"></div></div><div id="dbadge"></div></div>
   <div id="term"><div class="bar"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i><span style="margin-left:12px">larch-health-check</span></div><pre></pre></div></section>
@@ -237,6 +244,7 @@ window.stage = {
     el.querySelector('.chips').innerHTML = (c.chips || []).length ? '<span class="chip lbl">Evidence</span>' + c.chips.map((x) => '<span class="chip">' + x + '</span>').join('') : '';
     el.classList.remove('out');
   },
+  curtain(on, small, big) { const c = $('#curtain'); if (on) { c.querySelector('small').textContent = small || ''; c.querySelector('b').textContent = big || ''; c.classList.add('on'); } else c.classList.remove('on'); return sleep(320); },
   hideCaption() { $('#caption').classList.add('out'); },
   v1(src) { $('#v1 img').src = src; },
   // phone-space rect -> stage rect
@@ -388,6 +396,16 @@ async function click(sel, i = 0, { ms = 800, after = 450 } = {}) {
   await point(sel, i, ms); await wait(120);
   await st('ripple'); await wt('click', sel, i); await wait(after);
 }
+const tagText = (text, tag) => app.evaluate(([t, g]) => { const b = [...document.querySelectorAll('#app button, #app a')].find((x) => x.textContent.includes(t)); if (!b) throw new Error('No button: ' + t); b.setAttribute('data-wt', g); }, [text, tag]);
+const clearToast = () => app.evaluate(() => { const t = document.getElementById('toast'); if (t) t.textContent = ''; });
+// Switch demo profile behind a labelled overlay (uses the demo panel's own buttons)
+async function asProfile(id, name, setup) {
+  await st('curtain', true, 'Demo profile', name);
+  await wt('click', `[data-action="profile"][data-v="${id}"]`); await wait(150);
+  if (setup) await setup();
+  await clearToast(); await wait(150);
+  await st('curtain', false);
+}
 const v2hl = async (sel, label, opts = {}, i = 0) => { const r = await wt('rect', sel, i); if (!r) throw new Error('Not found: ' + sel); await st('hl', 'v2', r, label, opts); };
 
 const t0 = Date.now();
@@ -442,10 +460,32 @@ await click('[data-q="costs"][data-v="energy"]', 0, { ms: 650, after: 350 });
 await wt('reveal', '[data-q="comfort"]', 220, 700); await wait(200);
 await click('[data-q="comfort"][data-v="tight"]', 0, { ms: 650, after: 500 });
 await wt('bottom', 600);
-await click('[data-action="to-outlook"]', 0, { ms: 700, after: 900 });
+await wait(500);
+
+// 2b. Struggling route (Niamh, G4)
+mark('struggling route');
+await caption('struggling');
+await asProfile('niamh', 'Niamh K.');
+await wait(150);
+await tagText('Run my health check', 'run2');
+await click('[data-wt="run2"]', 0, { ms: 650, after: 600 });
+await click('[data-q="income"][data-v="down"]', 0, { ms: 550, after: 250 });
+await click('[data-q="costs"][data-v="energy"]', 0, { ms: 500, after: 250 });
+await wt('reveal', '[data-q="comfort"]', 220, 600); await wait(150);
+await click('[data-q="comfort"][data-v="struggling"]', 0, { ms: 600, after: 700 });
+await tagText('Request a call-back', 'cb');
+await point('[data-wt="cb"]', 0, 700);
+await wait(1700);
+const mabsIdx = await app.evaluate(() => [...document.querySelectorAll('#app h2')].findIndex((h) => /MABS/.test(h.textContent)));
+await point('#app h2', mabsIdx, 700);
+await wait(1800);
+// back to Aoife's answered questions, exactly where the questions scene ended
+await asProfile('aoife', 'Aoife M.', async () => { await wt('click', '[data-action="fill-sample"]'); await wait(200); await wt('bottom', 10); });
+await wait(200);
 
 // 3. Outlook
 mark('outlook');
+await click('[data-action="to-outlook"]', 0, { ms: 700, after: 900 });
 await caption('outlook');
 await point('.scen-card .scen', 1, 900);
 await wait(2400);
@@ -476,6 +516,12 @@ await wait(2400);
 // 3d. Open banking (simulation)
 mark('open banking');
 await caption('openBanking');
+await asProfile('niamh', 'Niamh K.', async () => {
+  await wt('click', '[data-action="fill-sample"]'); await wait(150);
+  await wt('click', '[data-action="to-outlook"]'); await wait(150);   // struggling -> support
+  await go('outlook'); await wait(100);
+  await wt('reveal', '.ob-card', 200, 10);
+});
 await wt('reveal', '.ob-card', 200, 1000);
 await click('.ob-card [data-to="connect"]', 0, { after: 900 });
 await wait(1200);
@@ -487,7 +533,16 @@ await wait(900);
 await click('[data-action="ob-approve"]', 0, { after: 900 });
 await wt('reveal', '.ob-connected', 200, 1000);
 await point('.chip-connected', 0, 700);
-await wait(2400);
+await wait(600);
+await point('.ob-line', 0, 700);
+await wait(1900);
+await asProfile('aoife', 'Aoife M.', async () => {
+  await wt('click', '[data-action="fill-sample"]'); await wait(150);
+  await wt('click', '[data-action="to-outlook"]'); await wait(150);
+  await go('connect-approve'); await wait(150);
+  await wt('click', '[data-action="ob-approve"]'); await wait(200);
+  await wt('reveal', '.ob-connected', 200, 10);
+});
 
 // 4. Options and plan
 mark('options');
